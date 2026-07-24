@@ -1,6 +1,8 @@
 import 'package:bodmas_education/widgets/customwebview_screen.dart';
 import 'package:flutter/material.dart';
 
+import 'notification/notification_screen.dart';
+
 class EducationLoanScreen extends StatelessWidget {
   // Network Image URL
   final String imageUrl =
@@ -12,7 +14,21 @@ class EducationLoanScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFFBFDFF),
-      appBar: AppBar(title: const Text("Education Loan & scholarship")),
+      appBar: AppBar(title: const Text("Education Loan & scholarship"),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.notifications_outlined),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const NotificationScreen(),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
@@ -403,11 +419,8 @@ class EducationLoanScreen extends StatelessWidget {
                   childAspectRatio: 1.1,
                   children: const [
                     SmallInterestCard(icon: Icons.lock, title: "Loan Type"),
-
                     SmallInterestCard(icon: Icons.home, title: "Collateral"),
-
-                    SmallInterestCard(icon: Icons.people, title: "Co-Applicant",),
-
+                    SmallInterestCard(icon: Icons.people, title: "Co-Applicant"),
                     SmallInterestCard(icon: Icons.school, title: "Institution"),
                   ],
                 ),

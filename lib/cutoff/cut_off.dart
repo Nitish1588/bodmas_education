@@ -10,6 +10,7 @@ import 'package:bodmas_education/widgets/app_snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 import '../login/services/session.dart';
+import '../notification/notification_screen.dart';
 import 'model/course_model.dart';
 import 'model/cutoff_model.dart';
 import 'model/purchase_model.dart';
@@ -278,7 +279,23 @@ class _CutOffScreenState extends State<CutOffScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFFBFDFF),
 
-      appBar: AppBar(title: const Text("Cut-Off")),
+      appBar: AppBar(
+        title: const Text("Cut-Off"),
+
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.notifications_outlined),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const NotificationScreen(),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(

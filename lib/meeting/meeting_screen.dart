@@ -1,6 +1,8 @@
 import 'package:bodmas_education/meeting/meeting_form_screen.dart';
 import 'package:flutter/material.dart';
 
+import '../notification/notification_screen.dart';
+
 class MeetingScreen extends StatelessWidget {
   const MeetingScreen({super.key});
 
@@ -10,7 +12,19 @@ class MeetingScreen extends StatelessWidget {
       backgroundColor: const Color(0xFFFBFDFF),
       appBar: AppBar(
         title: const Text("Meeting"),
-
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.notifications_outlined),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const NotificationScreen(),
+                ),
+              );
+            },
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),

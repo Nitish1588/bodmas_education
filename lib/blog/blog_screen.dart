@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../notification/notification_screen.dart';
 import 'blog_service.dart';
 import 'widgets/blog_card.dart';
 import 'widgets/blog_card_skeleton.dart';
@@ -59,7 +60,20 @@ class _BlogScreenState extends State<BlogScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFFBFDFF),
-      appBar: AppBar(title: const Text("Blogs")),
+      appBar: AppBar(title: const Text("Blogs"),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.notifications_outlined),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const NotificationScreen(),
+                ),
+              );
+            },
+          ),
+        ],),
 
       body: Padding(
         padding: const EdgeInsets.all(10),

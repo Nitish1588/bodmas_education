@@ -7,6 +7,7 @@ import '../login/login_screen.dart';
 import '../login/services/auth_service.dart';
 import '../login/services/session.dart';
 import '../notification-service.dart';
+import '../notification/notification_screen.dart';
 import '../widgets/app_snackbar.dart';
 import 'booking/booked_model.dart';
 import 'booking/booking_controller.dart';
@@ -371,7 +372,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFFBFDFF),
-      appBar: AppBar(title: const Text("Profile")),
+      appBar: AppBar(title: const Text("Profile"),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.notifications_outlined),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const NotificationScreen(),
+                ),
+              );
+            },
+          ),
+        ],),
       body: RefreshIndicator(
         onRefresh: _refreshData,
         child: SingleChildScrollView(
@@ -729,15 +743,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Column(
-                  children: const [
+                  children: [
                     ListTile(
                       leading: Icon(Icons.help_outline),
                       title: Text("Help"),
+                      onTap: () async {
+                        final Uri url = Uri.parse("https://wa.me/919205328794");
+                        await launchUrl(url);
+                      },
                     ),
-                    Divider(height: 1),
+                    const Divider(height: 1),
                     ListTile(
-                      leading: Icon(Icons.privacy_tip_outlined),
-                      title: Text("Privacy Policy"),
+                      leading: const Icon(Icons.privacy_tip_outlined),
+                      title: const Text("Privacy Policy"),
+                      onTap: () async {
+                        final Uri url = Uri.parse("https://bodmaseducation.com/privacy-policy");
+                        await launchUrl(url);
+                      },
+                    ),
+                    const Divider(height: 1),
+                    ListTile(
+                      leading: Icon(Icons.description_outlined),
+                      title: Text("Terms & Conditions"),
+                      onTap: () async {
+                        final Uri url = Uri.parse("https://bodmaseducation.com/terms-conditions");
+                        await launchUrl(url);
+                      },
                     ),
                   ],
                 ),
@@ -779,23 +810,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
 
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () async {
-                    await NotificationService.showTestNotification();
-await NotificationService.showTestNotificationAfter5Sec();
-
-                  },
-                  style: ElevatedButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    backgroundColor: Colors.red,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                  ),
-                  child: const Text("demo check"),
-                ),
-              ),
+//               const SizedBox(height: 20),
+//               SizedBox(
+//                 width: double.infinity,
+//                 child: ElevatedButton(
+//                   onPressed: () async {
+//                     await NotificationService.showTestNotification();
+// await NotificationService.showTestNotificationAfter5Sec();
+//
+//                   },
+//                   style: ElevatedButton.styleFrom(
+//                     foregroundColor: Colors.white,
+//                     backgroundColor: Colors.red,
+//                     padding: const EdgeInsets.symmetric(vertical: 14),
+//                   ),
+//                   child: const Text("demo check"),
+//                 ),
+//               ),
             ],
           ),
         ),

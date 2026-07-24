@@ -1,4 +1,4 @@
-package com.example.bodmas_education;
+package com.bodmaseducation;
 
 import io.flutter.embedding.android.FlutterActivity;
 

@@ -41,6 +41,7 @@ class _OTPScreenState extends State<OTPScreen> {
 
 
     return Scaffold(
+      backgroundColor: const Color(0xFFFBFDFF),
       appBar: AppBar(
         title: const Text("OTP Verification")),
 

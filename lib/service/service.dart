@@ -84,6 +84,19 @@ class ServicesScreen extends StatelessWidget {
         title: const Text(
           "Services",
         ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.notifications_outlined),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const NotificationScreen(),
+                ),
+              );
+            },
+          ),
+        ],
         // centerTitle: true,
         // elevation: 0,
         // flexibleSpace: Container(

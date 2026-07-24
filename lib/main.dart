@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'cutoff/service/payment_service.dart';
 import 'notification-service.dart';
 import 'starts/splash_screen.dart';

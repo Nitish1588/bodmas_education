@@ -77,7 +77,7 @@ class _QuickEventSectionState extends State<QuickEventSection> {
 
                   const Expanded(
                     child: Text(
-                      "Latest News",
+                      "Events",
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,

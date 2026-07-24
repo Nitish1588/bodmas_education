@@ -3,6 +3,7 @@ import 'package:bodmas_education/home/carousel/premium_carousel_widget.dart';
 import 'package:bodmas_education/home/quick_blog_section.dart';
 import 'package:bodmas_education/home/quick_event.dart';
 import 'package:bodmas_education/home/quick_notification_widget.dart';
+import 'package:bodmas_education/notification/notification_screen.dart';
 import 'package:flutter/material.dart';
 import '../mainmenu/main_menu.dart';
 import 'carousel/carousel_model.dart';
@@ -49,11 +50,23 @@ class _HomeScreenState extends State<HomeScreen> {
               'assets/images/logo.webp',
               height: 40,
             ),
-            // const SizedBox(width: 10),
-            // const Text("Home"),
           ],
         ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.notifications_outlined),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const NotificationScreen(),
+                ),
+              );
+            },
+          ),
+        ],
       ),
+
       body: SingleChildScrollView(
 
         child: Padding(
