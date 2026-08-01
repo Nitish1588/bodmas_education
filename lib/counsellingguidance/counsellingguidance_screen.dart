@@ -7,7 +7,7 @@ class CounsellingGuidanceScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFBFDFF),
+      backgroundColor: const Color(0xFFF8FAF9),
       appBar: AppBar(title: const Text("Counselling Guidance")),
 
       body: ListView(

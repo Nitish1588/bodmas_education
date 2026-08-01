@@ -24,7 +24,7 @@ class CutoffHeader extends StatelessWidget {
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF3B82F6),
+            color: Color(0xFF0F172A),
           ),
         ),
 

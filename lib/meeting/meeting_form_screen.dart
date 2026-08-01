@@ -15,13 +15,11 @@ class MeetingFormScreen extends StatefulWidget {
 }
 
 class _MeetingFormScreenState extends State<MeetingFormScreen> {
-
   final nameController = TextEditingController();
   final emailController = TextEditingController();
   final phoneController = TextEditingController();
   final queryController = TextEditingController();
   final rankController = TextEditingController();
-
 
   String? selectedMode;
   String? selectedCourse;
@@ -40,9 +38,7 @@ class _MeetingFormScreenState extends State<MeetingFormScreen> {
   Future<void> fetchCourses() async {
     setState(() => isLoading = true);
 
-    final response = await http.get(
-      Uri.parse("${Env.baseUrl}/courses"),
-    );
+    final response = await http.get(Uri.parse("${Env.baseUrl}/courses"));
 
     if (response.statusCode == 200) {
       final data = json.decode(response.body);
@@ -56,8 +52,6 @@ class _MeetingFormScreenState extends State<MeetingFormScreen> {
   }
 
   bool isExpanded = false;
-
-
 
   DateTime? selectedDate;
   String? selectedTimeSlot;
@@ -83,8 +77,9 @@ class _MeetingFormScreenState extends State<MeetingFormScreen> {
       allSlots = list.map((e) => TimeSlotModel.fromJson(e)).toList();
 
       // Only available slots
-      availableSlots =
-          allSlots.where((slot) => slot.status == "available").toList();
+      availableSlots = allSlots
+          .where((slot) => slot.status == "available")
+          .toList();
     }
 
     setState(() => isSlotLoading = false);
@@ -113,7 +108,6 @@ class _MeetingFormScreenState extends State<MeetingFormScreen> {
   }
 
   Future<void> createBooking() async {
-
     // ✅ validation
     if (nameController.text.isEmpty ||
         emailController.text.isEmpty ||
@@ -122,8 +116,11 @@ class _MeetingFormScreenState extends State<MeetingFormScreen> {
         selectedSlot == null ||
         selectedDate == null ||
         selectedMode == null) {
-
-      AppSnackBar.show(context, message: "Please fill all required fields",type: SnackBarType.warning);
+      AppSnackBar.show(
+        context,
+        message: "Please fill all required fields",
+        type: SnackBarType.warning,
+      );
 
       return;
     }
@@ -182,15 +179,18 @@ class _MeetingFormScreenState extends State<MeetingFormScreen> {
         ),
       );
     } else {
-
-      AppSnackBar.show(context, message: data['message'],type: SnackBarType.error);
-
+      AppSnackBar.show(
+        context,
+        message: data['message'],
+        type: SnackBarType.error,
+      );
     }
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF1F5F9),
+      backgroundColor: const Color(0xFFF8FAF9),
       appBar: AppBar(
         title: const Text("Book Meeting"),
         //backgroundColor: const Color(0xFF2563EB),
@@ -199,73 +199,90 @@ class _MeetingFormScreenState extends State<MeetingFormScreen> {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-
             // Title
             Text(
               "Book Your Meeting with Ashok Sir",
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF3B82F6),
+                color: Color(0xFF2D8C7C),
               ),
             ),
-            SizedBox(height: 3),
+
+            const SizedBox(height: 3),
+
             // Subtitle
-            Text(
+            const Text(
               "If you face any issues during the booking, Contact On: 8448847836",
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 13, color: Colors.black54),
             ),
-            SizedBox(height: 10),
-            /// 🔹 Card Container (Main UI)
+
+            const SizedBox(height: 10),
+
+            /// 🔹 Main Card
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(20),
                 boxShadow: [
-                  BoxShadow(color: Colors.black12, blurRadius: 10)
+                  BoxShadow(
+                    color: const Color(0xFF2D8C7C).withValues(alpha: 0.12),
+                    blurRadius: 12,
+                    offset: const Offset(0, 5),
+                  ),
                 ],
               ),
               child: Column(
                 children: [
-
                   /// 👤 Name + Email
-                  inputField("Name", Icons.person,controller: nameController),
+                  inputField("Name", Icons.person, controller: nameController),
 
                   const SizedBox(height: 5),
 
-                  inputField("Email", Icons.email,controller: emailController,keyboardType: TextInputType.emailAddress),
+                  inputField(
+                    "Email",
+                    Icons.email,
+                    controller: emailController,
+                    keyboardType: TextInputType.emailAddress,
+                  ),
 
                   const SizedBox(height: 5),
 
                   /// 📞 Phone + Mode
-                  inputField("Number", Icons.phone,controller: phoneController,keyboardType: TextInputType.number),
+                  inputField(
+                    "Number",
+                    Icons.phone,
+                    controller: phoneController,
+                    keyboardType: TextInputType.number,
+                  ),
+
                   const SizedBox(height: 5),
+
                   dropdownField(
                     label: "Mode",
                     value: selectedMode,
-                    items: ["Online", "Offline"],
+                    items: const ["Online", "Offline"],
                     onChanged: (val) {
                       setState(() {
-
-
                         selectedMode = val;
                         selectedCourse = null;
                         selectedCourseObj = null;
 
                         int type = val == "Online" ? 1 : 2;
 
-                        filteredCourses =
-                            allCourses.where((course) => course.type == type).toList();
+                        filteredCourses = allCourses
+                            .where((course) => course.type == type)
+                            .toList();
                       });
                     },
                   ),
 
                   const SizedBox(height: 5),
 
-                  /// 📚 Course + Rank
+                  /// 📚 Course
                   SizedBox(
                     width: double.infinity,
                     child: dropdownField(
@@ -279,7 +296,7 @@ class _MeetingFormScreenState extends State<MeetingFormScreen> {
                           selectedCourse = val;
 
                           selectedCourseObj = filteredCourses.firstWhere(
-                                (e) => "${e.name} - ₹${e.price}" == val,
+                            (e) => "${e.name} - ₹${e.price}" == val,
                           );
                         });
                       },
@@ -292,103 +309,128 @@ class _MeetingFormScreenState extends State<MeetingFormScreen> {
                       children: [
                         const SizedBox(height: 10),
 
-
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Expanded(
                               child: Text(
                                 selectedCourseObj!.name,
-                                style: TextStyle(
+                                style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 14,
                                 ),
                               ),
                             ),
+
                             const SizedBox(width: 5),
+
                             Text(
                               "₹${selectedCourseObj!.price}",
-                              style: TextStyle(
+                              style: const TextStyle(
                                 fontWeight: FontWeight.bold,
-                                color: Colors.green,
+                                color: Color(0xFF2D8C7C),
                                 fontSize: 14,
                               ),
                             ),
                           ],
                         ),
 
-                        Text(
+                        const Text(
                           "Description",
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
-                        const SizedBox(height: 5),
 
+                        const SizedBox(height: 5),
 
                         Text(
                           isExpanded
                               ? selectedCourseObj!.description
-                              .replaceAll("\r\n\r\n\r\n", "\n")
-                              .replaceAll("\r\n\r\n", "\n")
+                                    .replaceAll("\r\n\r\n\r\n", "\n")
+                                    .replaceAll("\r\n\r\n", "\n")
                               : selectedCourseObj!.description
-                              .replaceAll("\r\n\r\n\r\n", "\n")
-                              .replaceAll("\r\n\r\n", "\n")
-                              .length >120
-                              ? "${selectedCourseObj!.description
-                              .replaceAll("\r\n\r\n\r\n", "\n")
-                              .replaceAll("\r\n\r\n", "\n")
-                              .substring(0, 120)}..."
+                                        .replaceAll("\r\n\r\n\r\n", "\n")
+                                        .replaceAll("\r\n\r\n", "\n")
+                                        .length >
+                                    120
+                              ? "${selectedCourseObj!.description.replaceAll("\r\n\r\n\r\n", "\n").replaceAll("\r\n\r\n", "\n").substring(0, 120)}..."
                               : selectedCourseObj!.description
-                              .replaceAll("\r\n\r\n\r\n", "\n")
-                              .replaceAll("\r\n\r\n", "\n"),
+                                    .replaceAll("\r\n\r\n\r\n", "\n")
+                                    .replaceAll("\r\n\r\n", "\n"),
                         ),
 
                         GestureDetector(
                           onTap: () {
                             setState(() => isExpanded = !isExpanded);
                           },
-                          child: Text(
-                            isExpanded ? "Read Less" : "Read More",
-                            style: TextStyle(color: Colors.blue),
+                          child: const Text(
+                            "Read More",
+                            style: TextStyle(
+                              color: Color(0xFF2D8C7C),
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ],
                     ),
+
                   const SizedBox(height: 5),
 
-                  inputField("Rank/Score", Icons.star,keyboardType: TextInputType.datetime, controller: rankController),
+                  inputField(
+                    "Rank/Score",
+                    Icons.star,
+                    keyboardType: TextInputType.datetime,
+                    controller: rankController,
+                  ),
 
                   const SizedBox(height: 5),
 
                   Row(
                     children: [
-
-                      /// 📅 Date Picker
                       Expanded(
                         child: GestureDetector(
                           onTap: pickDate,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 15),
-                            decoration: BoxDecoration(
-
-                              color: Colors.grey.shade100,
-                              borderRadius: BorderRadius.circular(10), // match the InputDecoration borderRadius
-                              border: Border.all(
-                                color: Color(0xFF333333), // same as enabledBorder color
-                                width: 2,                  // match border width
+                          child: InputDecorator(
+                            decoration: InputDecoration(
+                              labelText: "Date",
+                              isDense: true,
+                              contentPadding: const EdgeInsets.symmetric(
+                                vertical: 18,
+                                horizontal: 10,
+                              ),
+                              filled: true,
+                              fillColor: const Color(0xFFF6FAF9),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: const BorderSide(
+                                  color: Color(0xFF333333),
+                                  width: 2,
+                                ),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: const BorderSide(
+                                  color: Color(0xFF2D8C7C),
+                                  width: 2,
+                                ),
                               ),
                             ),
                             child: Row(
                               children: [
-                                const Icon(Icons.calendar_today, color: Color(0xFF333333), ),
-                                const SizedBox(width: 10),
-                                Text(
-                                  selectedDate == null
-                                      ? "Select Date"
-                                      : "${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}",
-                                  style: TextStyle(
-                                   // fontSize: 16,            // 👉 text size
-                                    color: Color(0xFF333333),   // 👉 text color
-                                   // fontWeight: FontWeight.w400, // optional
+                                const Icon(
+                                  Icons.calendar_today,
+                                  color: Color(0xFF2D8C7C),
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    selectedDate == null
+                                        ? "Select Date"
+                                        : "${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}",
+                                    style: const TextStyle(
+                                      color: Color(0xFF2D8C7C),
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
                               ],
@@ -397,36 +439,61 @@ class _MeetingFormScreenState extends State<MeetingFormScreen> {
                         ),
                       ),
 
+                      /// 📅 Date Picker
+                      // Expanded(
+                      //   child: GestureDetector(
+                      //     onTap: pickDate,
+                      //     child: Container(
+                      //       padding: const EdgeInsets.symmetric(
+                      //         horizontal: 12,
+                      //         vertical: 15,
+                      //       ),
+                      //       decoration: BoxDecoration(
+                      //         color: const Color(0xFFF6FAF9),
+                      //         borderRadius: BorderRadius.circular(10),
+                      //         border: Border.all(
+                      //           color: const Color(0xFF2D8C7C),
+                      //           width: 2,
+                      //         ),
+                      //       ),
+                      //       child: Row(
+                      //         children: [
+                      //           const Icon(
+                      //             Icons.calendar_today,
+                      //             color: Color(0xFF2D8C7C),
+                      //           ),
+                      //           const SizedBox(width: 10),
+                      //           Text(
+                      //             selectedDate == null
+                      //                 ? "Select Date"
+                      //                 : "${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}",
+                      //             style: const TextStyle(
+                      //               color: Color(0xFF2D8C7C),
+                      //             ),
+                      //           ),
+                      //         ],
+                      //       ),
+                      //     ),
+                      //   ),
+                      // ),
                       const SizedBox(width: 10),
 
-                      /// ⏰ Time Slot Dropdown
+                      /// Time Slot
                       Expanded(
                         child: DropdownButtonFormField<String>(
                           isExpanded: true,
                           menuMaxHeight: 400,
-
                           initialValue: selectedSlot?.id.toString(),
-
-
                           dropdownColor: Colors.white,
-                          elevation: 3,
                           borderRadius: BorderRadius.circular(10),
 
                           items: availableSlots.map((slot) {
                             return DropdownMenuItem(
                               value: slot.id.toString(),
-                              child: Container(
-                                padding: EdgeInsets.symmetric(horizontal: 10),
-                                alignment: Alignment.centerLeft,
-                                child: Text(
-                                  "${slot.startTime} - ${slot.endTime}",
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                   // fontSize: 14,
-                                    fontWeight: FontWeight.w400,
-                                    color: Color(0xFF333333),
-                                  ),
+                              child: Text(
+                                "${slot.startTime} - ${slot.endTime}",
+                                style: const TextStyle(
+                                  color: Color(0xFF2D8C7C),
                                 ),
                               ),
                             );
@@ -435,63 +502,59 @@ class _MeetingFormScreenState extends State<MeetingFormScreen> {
                           onChanged: selectedDate == null
                               ? null
                               : (val) {
-                            setState(() {
-                              selectedSlot = availableSlots.firstWhere(
-                                    (slot) => slot.id.toString() == val,
-                              );
-                            });
-                          },
+                                  setState(() {
+                                    selectedSlot = availableSlots.firstWhere(
+                                      (slot) => slot.id.toString() == val,
+                                    );
+                                  });
+                                },
 
                           decoration: InputDecoration(
                             labelText: "Time Slot",
-
-                            isDense: true, // 👈 height compact
-
-                            contentPadding:
-                            EdgeInsets.symmetric(vertical: 16, horizontal: 10),
-
+                            isDense: true,
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 16,
+                              horizontal: 10,
+                            ),
                             filled: true,
-                            fillColor: Colors.grey.shade100,
+                            fillColor: const Color(0xFFF6FAF9),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
-                              borderSide: BorderSide(color: Color(0xFF333333), width: 2),
+                              borderSide: const BorderSide(
+                                color: Color(0xFF333333),
+                                width: 2,
+                              ),
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
-                              borderSide: BorderSide(color: Color(0xFF0d6efd), width: 2),
-                            ),
-                          ),
-
-                          hint: Text(
-                            isSlotLoading
-                                ? "Loading slots..."
-                                : selectedDate == null
-                                ? "Select date first"
-                                : "Choose time",
-                            style: TextStyle(
-                              fontWeight: FontWeight.w400,
-                              //fontSize: 14,
-                              color: Colors.grey.shade600,
+                              borderSide: const BorderSide(
+                                color: Color(0xFF2D8C7C),
+                                width: 2,
+                              ),
                             ),
                           ),
                         ),
-                      )
+                      ),
                     ],
                   ),
 
                   const SizedBox(height: 5),
 
-                  /// 📝 Query
-                  inputField("Query",controller: queryController, Icons.message, maxLines: 3),
+                  inputField(
+                    "Query",
+                    Icons.message,
+                    controller: queryController,
+                    maxLines: 3,
+                  ),
 
                   const SizedBox(height: 20),
 
-                  /// 💳 Button
+                  /// 💳 Payment Button
                   Container(
                     width: double.infinity,
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFF2563EB), Color(0xFF1D4ED8)],
+                        colors: [Color(0xFF63C5B5), Color(0xFF2D8C7C)],
                       ),
                       borderRadius: BorderRadius.circular(14),
                     ),
@@ -504,8 +567,11 @@ class _MeetingFormScreenState extends State<MeetingFormScreen> {
                       onPressed: createBooking,
                       child: const Text(
                         "Proceed to Payment",
-                        style: TextStyle(fontSize: 16,
-                        color: Color(0xFFFFFFFF),),
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),

@@ -2,10 +2,7 @@ import 'package:flutter/material.dart';
 import '../model/course_model.dart';
 import '../model/state_model.dart';
 
-
-
 class FilterSection extends StatelessWidget {
-
   final List<CourseModel> courses;
   final List<StateModel> states;
 
@@ -30,33 +27,29 @@ class FilterSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     return Container(
       padding: const EdgeInsets.all(16),
 
       decoration: BoxDecoration(
         gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
           colors: [
-            Color(0xFF3B82F6),
-            Color(0xFF2563EB),
+            Color(0xFF5BB7A8),
+            Color(0xFF2D8C7C),
           ],
         ),
-
         borderRadius: BorderRadius.circular(16),
       ),
 
       child: Column(
         children: [
-
           Row(
             children: [
-
               Expanded(
                 child: dropdownCourse(),
               ),
-
               const SizedBox(width: 10),
-
               Expanded(
                 child: dropdownState(),
               ),
@@ -67,19 +60,23 @@ class FilterSection extends StatelessWidget {
 
           SizedBox(
             width: double.infinity,
-
             child: ElevatedButton.icon(
-
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: Colors.blue,
+                backgroundColor: const Color(0xFFFFF8E8),
+                foregroundColor: const Color(0xFF2D8C7C),
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
-
               onPressed: onSearch,
-
               icon: const Icon(Icons.search),
-
-              label: const Text("Search Cutoff"),
+              label: const Text(
+                "Search Cutoff",
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
           ),
         ],
@@ -88,63 +85,52 @@ class FilterSection extends StatelessWidget {
   }
 
   Widget dropdownCourse() {
-
     return dropdownContainer(
       child: DropdownButton<int>(
         value: selectedCourse,
-
         isExpanded: true,
         menuMaxHeight: 350,
         dropdownColor: Colors.white,
         borderRadius: BorderRadius.circular(10),
         style: const TextStyle(
-          color: Colors.white,
+          color: Color(0xFF374151),
         ),
-
         hint: const Text(
           "Course",
-          style: TextStyle(color: Colors.white),
+          style: TextStyle(
+            color: Color(0xFF4B5563),
+          ),
         ),
-
-        iconEnabledColor: Colors.black,
-
+        iconEnabledColor: const Color(0xFF2D8C7C),
         underline: const SizedBox(),
-
         items: [
-
           const DropdownMenuItem<int>(
             value: null,
             child: Text(
               "All Courses",
               style: TextStyle(
-                color: Colors.black,
+                color: Colors.black87,
               ),
             ),
           ),
-
           ...courses.map((course) {
-
             return DropdownMenuItem<int>(
               value: course.id,
-
               child: Text(
                 course.title,
                 style: const TextStyle(
-                  color: Colors.black,
+                  color: Colors.black87,
                 ),
               ),
             );
-
           }),
         ],
-
         onChanged: onCourseChanged,
-      )
+      ),
     );
   }
 
   Widget dropdownState() {
-
     return dropdownContainer(
       child: DropdownButton<int>(
         value: selectedState,
@@ -152,65 +138,53 @@ class FilterSection extends StatelessWidget {
         menuMaxHeight: 350,
         dropdownColor: Colors.white,
         borderRadius: BorderRadius.circular(10),
-
         style: const TextStyle(
-          color: Colors.white,
+          color: Color(0xFF374151),
         ),
-
         hint: const Text(
           "State",
-          style: TextStyle(color: Colors.white),
+          style: TextStyle(
+            color: Color(0xFF4B5563),
+          ),
         ),
-
-        iconEnabledColor: Colors.black,
-
+        iconEnabledColor: const Color(0xFF2D8C7C),
         underline: const SizedBox(),
-
         items: [
-
           const DropdownMenuItem<int>(
             value: null,
             child: Text(
               "All States",
               style: TextStyle(
-                color: Colors.black,
+                color: Colors.black87,
               ),
             ),
           ),
-
           ...states.map((state) {
-
             return DropdownMenuItem<int>(
               value: state.id,
-
               child: Text(
                 state.name,
                 style: const TextStyle(
-                  color: Colors.black,
+                  color: Colors.black87,
                 ),
               ),
             );
-
           }),
         ],
-
         onChanged: onStateChanged,
-      )
+      ),
     );
   }
 
   Widget dropdownContainer({
     required Widget child,
   }) {
-
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10),
-
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.8),
+        color: Colors.white.withValues(alpha: 0.92),
         borderRadius: BorderRadius.circular(10),
       ),
-
       child: child,
     );
   }

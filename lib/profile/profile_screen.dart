@@ -55,17 +55,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
       bookings = await bookingController.getBookings();
 
       for (var booking in bookings) {
-
         /// Meeting datetime
         DateTime meetingDateTime = DateFormat(
           "yyyy-MM-dd hh:mm a",
-        ).parse(
-          "${booking.date} ${booking.time}",
-        );
+        ).parse("${booking.date} ${booking.time}");
 
         /// Past meetings skip
         if (meetingDateTime.isAfter(DateTime.now())) {
-
           await NotificationService.scheduleMeetingReminder(
             id: booking.id,
             meetingTime: meetingDateTime,
@@ -73,7 +69,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           );
         }
       }
-
     } catch (e) {
       print("LOAD ERROR: $e");
     }
@@ -118,51 +113,62 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget buildBookingCard(BookingModel item) {
     final isOnline = item.type.toLowerCase() == "online";
 
-    Color statusColor = item.status == "confirmed"
-        ? Colors.green
-        : item.status == "pending"
-        ? Colors.orange
-        : Colors.grey;
+    Color statusColor = item.status.toLowerCase() == "confirmed"
+        ? const Color(0xFF16A34A)
+        : item.status.toLowerCase() == "pending"
+        ? const Color(0xFFF59E0B)
+        : const Color(0xFF64748B);
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(15),
-        gradient: LinearGradient(
-          colors: [
-            Colors.white,
-            Colors.blue.shade50,
-            //  Colors.purple.shade50,
-          ],
+        borderRadius: BorderRadius.circular(22),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFFFFFFF), Color(0xFFF5FCFA), Color(0xFFEAF8F5)],
         ),
+        border: Border.all(color: Color(0xFFD7EEE8)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: .06),
-            blurRadius: 12,
-            offset: const Offset(0, 5),
+            color: const Color(0xFF2D8C7C).withValues(alpha: .08),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          /// TOP
+          ///================ HEADER =================
           Row(
             children: [
-              /// ICON
+              /// COURSE ICON
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(11),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    colors: [Color(0xFF4A90E2), Color(0x344A90E2)],
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFF63C5B5), Color(0xFF2D8C7C)],
                   ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF2D8C7C).withValues(alpha: .25),
+                      blurRadius: 10,
+                    ),
+                  ],
                 ),
-                child: const Icon(Icons.school_rounded, color: Colors.white),
+                child: const Icon(
+                  Icons.school_rounded,
+                  color: Colors.white,
+                  size: 24,
+                ),
               ),
 
-              const SizedBox(width: 12),
+              const SizedBox(width: 14),
 
               /// TITLE
               Expanded(
@@ -174,27 +180,38 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontWeight: FontWeight.w500,
-                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 16,
+                        color: Color(0xFF1E293B),
                       ),
                     ),
 
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 6),
 
                     Row(
                       children: [
-                        Icon(
-                          Icons.calendar_today,
-                          size: 13,
-                          color: Colors.blue,
+                        Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFEAF8F5),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: const Icon(
+                            Icons.calendar_month_rounded,
+                            size: 14,
+                            color: Color(0xFF2D8C7C),
+                          ),
                         ),
-                        const SizedBox(width: 5),
+
+                        const SizedBox(width: 6),
+
                         Expanded(
                           child: Text(
-                            "Booked on: ${DateFormat('dd/MMM/yy').format(DateTime.parse(item.createdAt).toLocal())}",
+                            "Booked on ${DateFormat('dd MMM yyyy').format(DateTime.parse(item.createdAt).toLocal())}",
                             style: const TextStyle(
-                              fontSize: 11,
-                              color: Colors.black54,
+                              fontSize: 12,
+                              color: Color(0xFF64748B),
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ),
@@ -207,74 +224,98 @@ class _ProfileScreenState extends State<ProfileScreen> {
               /// STATUS
               Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 5,
+                  horizontal: 12,
+                  vertical: 7,
                 ),
                 decoration: BoxDecoration(
                   color: statusColor.withValues(alpha: .12),
                   borderRadius: BorderRadius.circular(30),
+                  border: Border.all(color: statusColor.withValues(alpha: .35)),
                 ),
                 child: Text(
                   item.status.toUpperCase(),
                   style: TextStyle(
                     color: statusColor,
-                    fontSize: 11,
                     fontWeight: FontWeight.bold,
+                    fontSize: 11,
+                    letterSpacing: .5,
                   ),
                 ),
               ),
             ],
           ),
 
-          const SizedBox(height: 10),
+          const SizedBox(height: 18),
+
+          ///================ TIME & TYPE =================
           Row(
             children: [
-              /// LEFT SIDE (must shrink)
               Expanded(
-                child: Row(
-                  children: [
-                    const Icon(Icons.access_time, size: 15, color: Colors.blue),
-                    const SizedBox(width: 5),
-                    Expanded(
-                      child: Text(
-                        "Time Slot: ${item.date} • ${item.time}",
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 12),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF8FCFB),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: const Color(0xFFD7EEE8)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.access_time_filled_rounded,
+                        size: 17,
+                        color: Color(0xFF2D8C7C),
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          "${item.date} • ${item.time}",
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF475569),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
 
-              //const SizedBox(width: 8),
-              //const Spacer(),
+              const SizedBox(width: 10),
 
-              /// RIGHT CHIP
               Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 8,
+                  horizontal: 14,
+                  vertical: 10,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  gradient: LinearGradient(
+                    colors: isOnline
+                        ? const [Color(0xFF3B82F6), Color(0xFF2563EB)]
+                        : const [Color(0xFFF59E0B), Color(0xFFEA580C)],
+                  ),
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      isOnline ? Icons.wifi : Icons.location_on,
-                      size: 15,
-                      color: Colors.blue,
+                      isOnline ? Icons.wifi_rounded : Icons.location_on_rounded,
+                      color: Colors.white,
+                      size: 16,
                     ),
                     const SizedBox(width: 5),
                     Text(
                       item.type,
-                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
+                        color: Colors.white,
                         fontSize: 12,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ],
@@ -283,71 +324,105 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ],
           ),
 
-          /// LOCATION
+          ///================ LOCATION =================
           if (!isOnline) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: 14),
 
-            Row(
-              children: [
-                Icon(Icons.place, size: 15, color: Colors.orange.shade700),
-                const SizedBox(width: 5),
-                Expanded(
-                  child: InkWell(
-                    onTap: () => openMap('28°35\'55.4"N 77°20\'37.4"E'),
-                    child: Text(
-                      item.location,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Colors.blue,
-                        decoration: TextDecoration.underline,
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFFBF5),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: const Color(0xFFFDE68A)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.place_rounded, color: Color(0xFFF59E0B)),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: InkWell(
+                      onTap: () => openMap('28°35\'55.4"N 77°20\'37.4"E'),
+                      child: Text(
+                        item.location,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Color(0xFF2563EB),
+                          decoration: TextDecoration.underline,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
 
-          /// ZOOM BUTTON
+          ///================ JOIN BUTTON =================
           if (item.zoomLink != null && item.zoomLink!.trim().isNotEmpty) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: 18),
 
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  "Join Now:-",
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Container(
-                    height: 40,
-                    width: 40,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      gradient: const LinearGradient(
-                        colors: [Colors.blue, Colors.purple],
-                      ),
+                const Expanded(
+                  child: Text(
+                    "Join Online Meeting",
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                      color: Color(0xFF1E293B),
                     ),
-                    child: IconButton(
-                      onPressed: () async {
-                        final Uri url = Uri.parse(item.zoomLink!);
+                  ),
+                ),
 
-                        if (await canLaunchUrl(url)) {
-                          await launchUrl(
-                            url,
-                            mode: LaunchMode.externalApplication,
-                          );
-                        }
-                      },
-                      icon: const Icon(
-                        Icons.videocam,
-                        size: 20,
-                        color: Colors.white,
+                InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: () async {
+                    final Uri url = Uri.parse(item.zoomLink!);
+
+                    if (await canLaunchUrl(url)) {
+                      await launchUrl(
+                        url,
+                        mode: LaunchMode.externalApplication,
+                      );
+                    }
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 11,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF63C5B5), Color(0xFF2D8C7C)],
                       ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF2D8C7C).withValues(alpha: .25),
+                          blurRadius: 12,
+                          offset: const Offset(0, 5),
+                        ),
+                      ],
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.videocam_rounded,
+                          color: Colors.white,
+                          size: 18,
+                        ),
+                        SizedBox(width: 6),
+                        Text(
+                          "Join",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -371,8 +446,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFBFDFF),
-      appBar: AppBar(title: const Text("Profile"),
+      backgroundColor: const Color(0xFFF8FAF9),
+      appBar: AppBar(
+        title: const Text("Profile"),
         actions: [
           IconButton(
             icon: const Icon(Icons.notifications_outlined),
@@ -385,8 +461,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
               );
             },
           ),
-        ],),
+        ],
+      ),
       body: RefreshIndicator(
+        color: const Color(0xFF0B6E5D),
         onRefresh: _refreshData,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -395,61 +473,129 @@ class _ProfileScreenState extends State<ProfileScreen> {
             children: [
               /// 🔥 Top Card
               Container(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF4A90E2), Color(0xFF357ABD)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Color(0xFF2D8C7C),
+                      Color(0xFF4CB8A5),
+                      Color(0xFF63C5B5),
+                    ],
                   ),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(22),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF2D8C7C).withValues(alpha: .25),
+                      blurRadius: 18,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
                 ),
                 child: Row(
                   children: [
-                    CircleAvatar(
-                      radius: 40,
-                      backgroundImage:
-                          Session.user?["profile_photo"] != null &&
-                              Session.user!["profile_photo"]
-                                  .toString()
-                                  .isNotEmpty
-                          ? NetworkImage(Session.user!["profile_photo"])
-                          : null,
-                      child:
-                          Session.user?["profile_photo"] == null ||
-                              Session.user!["profile_photo"].toString().isEmpty
-                          ? Text(
-                              (Session.user?["name"] ?? "U")
-                                  .toString()
-                                  .substring(0, 2)
-                                  .toUpperCase(),
-                              style: const TextStyle(
-                                fontSize: 28,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            )
-                          : null,
+                    Container(
+                      padding: const EdgeInsets.all(3),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.white.withValues(alpha: .95),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: .12),
+                            blurRadius: 8,
+                          ),
+                        ],
+                      ),
+                      child: CircleAvatar(
+                        radius: 40,
+                        backgroundColor: Colors.white,
+                        backgroundImage:
+                            Session.user?["profile_photo"] != null &&
+                                Session.user!["profile_photo"]
+                                    .toString()
+                                    .isNotEmpty
+                            ? NetworkImage(Session.user!["profile_photo"])
+                            : null,
+                        child:
+                            Session.user?["profile_photo"] == null ||
+                                Session.user!["profile_photo"]
+                                    .toString()
+                                    .isEmpty
+                            ? Text(
+                                (Session.user?["name"] ?? "U")
+                                    .toString()
+                                    .substring(0, 2)
+                                    .toUpperCase(),
+                                style: const TextStyle(
+                                  fontSize: 26,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF2D8C7C),
+                                ),
+                              )
+                            : null,
+                      ),
                     ),
-                    const SizedBox(width: 16),
+
+                    const SizedBox(width: 18),
+
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            Session.user?["name"],
+                            Session.user?["name"] ?? "",
                             style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 18,
+                              fontSize: 20,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            Session.user?["number"],
-                            style: const TextStyle(color: Colors.white70),
+
+                          const SizedBox(height: 8),
+
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.phone_rounded,
+                                color: Colors.white,
+                                size: 17,
+                              ),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  Session.user?["number"] ?? "",
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            Session.user?["email"],
-                            style: const TextStyle(color: Colors.white70),
+
+                          const SizedBox(height: 6),
+
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.email_rounded,
+                                color: Colors.white,
+                                size: 17,
+                              ),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  Session.user?["email"] ?? "",
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
@@ -536,17 +682,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
               /// My Purchases Section
               Container(
                 height: 420,
-                padding: const EdgeInsets.fromLTRB(12, 15, 12, 15),
+                padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(24),
                   gradient: const LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [Color(0xFFE0ECFF), Color(0xFFD4E4FF)],
+                    colors: [
+                      Color(0xFFFFFFFF),
+                      Color(0xFFF6FBFA),
+                      Color(0xFFEAF8F5),
+                    ],
                   ),
+                  border: Border.all(color: Color(0xFFD7EEE8)),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.blue.withValues(alpha: 0.08),
+                      color: const Color(0xFF2D8C7C).withValues(alpha: .08),
                       blurRadius: 20,
                       offset: const Offset(0, 8),
                     ),
@@ -557,86 +708,109 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      /// Top Heading
+                      ///================ HEADER =================
                       Row(
                         children: [
                           Container(
-                            padding: const EdgeInsets.all(12),
+                            padding: const EdgeInsets.all(13),
                             decoration: BoxDecoration(
-                              shape: BoxShape.circle,
+                              borderRadius: BorderRadius.circular(16),
                               gradient: const LinearGradient(
-                                colors: [Color(0xff5B86E5), Color(0xff36D1DC)],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [Color(0xFF63C5B5), Color(0xFF2D8C7C)],
                               ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(
+                                    0xFF2D8C7C,
+                                  ).withValues(alpha: .25),
+                                  blurRadius: 12,
+                                ),
+                              ],
                             ),
                             child: const Icon(
                               Icons.shopping_bag_rounded,
                               color: Colors.white,
-                              size: 22,
+                              size: 24,
                             ),
                           ),
 
-                          const SizedBox(width: 12),
+                          const SizedBox(width: 14),
 
-                          const Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                "My Purchases",
-                                style: TextStyle(
-                                  fontSize: 19,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 0.3,
+                          const Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  "My Purchases",
+                                  style: TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF1E293B),
+                                  ),
                                 ),
-                              ),
 
-                              SizedBox(height: 1),
+                                SizedBox(height: 4),
 
-                              Text(
-                                "Meetings & Premium Cutoffs",
-                                style: TextStyle(
-                                  color: Colors.grey,
-                                  fontSize: 12,
+                                Text(
+                                  "Meetings & Premium Cutoffs",
+                                  style: TextStyle(
+                                    color: Color(0xFF64748B),
+                                    fontSize: 13,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ],
                       ),
 
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 18),
 
-                      /// Modern Tabs
+                      ///================ TABS =================
                       Container(
-                        height: 55,
+                        height: 56,
                         padding: const EdgeInsets.all(5),
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(15),
-                          border: Border.all(color: Colors.grey.shade200),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: const Color(0xFFD7EEE8)),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: .03),
+                              blurRadius: 8,
+                            ),
+                          ],
                         ),
                         child: TabBar(
+                          dividerColor: Colors.transparent,
+
                           indicator: BoxDecoration(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(13),
                             gradient: const LinearGradient(
-                              colors: [Color(0xff5B86E5), Color(0xff36D1DC)],
+                              colors: [Color(0xFF63C5B5), Color(0xFF2D8C7C)],
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.blue.withValues(alpha: 0.25),
+                                color: const Color(
+                                  0xFF2D8C7C,
+                                ).withValues(alpha: .25),
                                 blurRadius: 10,
                                 offset: const Offset(0, 4),
                               ),
                             ],
                           ),
-                          dividerColor: Colors.transparent,
+
                           labelColor: Colors.white,
-                          unselectedLabelColor: Colors.black87,
+                          unselectedLabelColor: const Color(0xFF64748B),
+
                           labelStyle: const TextStyle(
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w700,
                             fontSize: 14,
                           ),
+
                           tabs: const [
-                            /// Meetings Tab
                             Tab(
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
@@ -648,7 +822,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               ),
                             ),
 
-                            /// Cutoff Tab
                             Tab(
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
@@ -658,7 +831,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     size: 18,
                                   ),
                                   SizedBox(width: 6),
-                                  Text("Cutoff"),
+                                  Text("Cutoffs"),
                                 ],
                               ),
                             ),
@@ -666,68 +839,103 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                       ),
 
-                      const SizedBox(height: 12),
-
-                      /// Views
+                      ///================ TAB VIEWS =================
                       Expanded(
                         child: TabBarView(
                           children: [
-                            /// Meetings
+                            ///================ MEETINGS =================
                             isLoading
                                 ? const Center(
-                                    child: CircularProgressIndicator(),
+                                    child: CircularProgressIndicator(
+                                      color: Color(0xFF2D8C7C),
+                                    ),
                                   )
                                 : bookings.isEmpty
-                                ? const Center(child: Text("No bookings found"))
+                                ? Center(
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: const [
+                                        Icon(
+                                          Icons.video_call_outlined,
+                                          size: 60,
+                                          color: Color(0xFFB0BEC5),
+                                        ),
+                                        SizedBox(height: 12),
+                                        Text(
+                                          "No meetings booked yet",
+                                          style: TextStyle(
+                                            fontSize: 15,
+                                            color: Color(0xFF64748B),
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  )
                                 : Scrollbar(
+                                    radius: const Radius.circular(10),
                                     child: SingleChildScrollView(
+                                      physics: const BouncingScrollPhysics(),
                                       child: Column(
-                                        children: bookings.map((item) {
-                                          return buildBookingCard(item);
-                                        }).toList(),
+                                        children: bookings
+                                            .map(
+                                              (item) => buildBookingCard(item),
+                                            )
+                                            .toList(),
                                       ),
                                     ),
                                   ),
 
-                            /// Cutoff
-                            Scrollbar(
-                              child: SingleChildScrollView(
-                                child: Column(
-                                  children: [
-                                    /// Premium Cutoff Card
-                                    isCutoffLoading
-                                        ? const Center(
-                                            child: CircularProgressIndicator(),
-                                          )
-                                        : purchasedCutoffs.isEmpty
-                                        ? const Center(
-                                            child: Text("No cutoff purchased"),
-                                          )
-                                        : Scrollbar(
-                                            child: SingleChildScrollView(
-                                              child: Column(
-                                                children: purchasedCutoffs.map((
-                                                  item,
-                                                ) {
-                                                  return PurchasedCutoffCard(
-                                                    item: item,
-
-                                                    token: Session.token ?? '',
-
-                                                    downloadUrl:
-                                                        PurchasedCutoffService()
-                                                            .downloadUrl(
-                                                              item.packageId,
-                                                            ),
-                                                  );
-                                                }).toList(),
-                                              ),
-                                            ),
+                            ///================ CUTOFFS =================
+                            isCutoffLoading
+                                ? const Center(
+                                    child: CircularProgressIndicator(
+                                      color: Color(0xFF2D8C7C),
+                                    ),
+                                  )
+                                : purchasedCutoffs.isEmpty
+                                ? Center(
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: const [
+                                        Icon(
+                                          Icons.workspace_premium_outlined,
+                                          size: 60,
+                                          color: Color(0xFFB0BEC5),
+                                        ),
+                                        SizedBox(height: 12),
+                                        Text(
+                                          "No premium cutoffs purchased",
+                                          style: TextStyle(
+                                            fontSize: 15,
+                                            color: Color(0xFF64748B),
+                                            fontWeight: FontWeight.w600,
                                           ),
-                                  ],
-                                ),
-                              ),
-                            ),
+                                        ),
+                                      ],
+                                    ),
+                                  )
+                                : Scrollbar(
+                                    radius: const Radius.circular(10),
+                                    child: SingleChildScrollView(
+                                      physics: const BouncingScrollPhysics(),
+                                      child: Column(
+                                        children: purchasedCutoffs.map((item) {
+                                          return PurchasedCutoffCard(
+                                            item: item,
+                                            token: Session.token ?? '',
+                                            downloadUrl:
+                                                PurchasedCutoffService()
+                                                    .downloadUrl(
+                                                      item.packageId,
+                                                    ),
+                                          );
+                                        }).toList(),
+                                      ),
+                                    ),
+                                  ),
                           ],
                         ),
                       ),
@@ -735,7 +943,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 15),
+              const SizedBox(height: 16),
+
+             // const SizedBox(height: 15),
 
               /// Help & Privacy
               Card(
@@ -745,11 +955,132 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: Column(
                   children: [
                     ListTile(
-                      leading: Icon(Icons.help_outline),
-                      title: Text("Help"),
-                      onTap: () async {
-                        final Uri url = Uri.parse("https://wa.me/919205328794");
-                        await launchUrl(url);
+                      leading: const Icon(Icons.help_outline),
+                      title: const Text("Help"),
+                      onTap: () {
+                        showModalBottomSheet(
+                          context: context,
+                          backgroundColor: Colors.white,
+                          isScrollControlled: false,
+                          shape: const RoundedRectangleBorder(
+                            borderRadius: BorderRadius.vertical(
+                              top: Radius.circular(24),
+                            ),
+                          ),
+                          builder: (context) {
+                            return SafeArea(
+                              child: Material(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.vertical(
+                                    top: Radius.circular(24),
+                                  ),
+
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const SizedBox(height: 10),
+
+                                    // Drag Handle
+                                    Container(
+                                      width: 45,
+                                      height: 5,
+                                      decoration: BoxDecoration(
+                                        color: Colors.grey.shade300,
+                                        borderRadius: BorderRadius.circular(20),
+                                      ),
+                                    ),
+
+                                    const SizedBox(height: 16),
+
+                                    const Text(
+                                      "How can we help?",
+                                      style: TextStyle(
+                                        fontSize: 19,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+
+                                    const SizedBox(height: 18),
+
+                                    ListTile(
+                                      leading: CircleAvatar(
+                                        radius: 22,
+                                        backgroundColor: Colors.green.shade50,
+                                        child: const Icon(
+                                          Icons.build_outlined,
+                                          color: Colors.green,
+                                        ),
+                                      ),
+                                      title: const Text(
+                                        "Technical Issue",
+                                        style: TextStyle(
+                                            fontWeight: FontWeight.w600),
+                                      ),
+                                      subtitle: const Text(
+                                        "App, Login, Payment, Bug etc.",
+                                      ),
+                                      trailing: const Icon(
+                                          Icons.arrow_forward_ios, size: 16),
+                                      onTap: () async {
+                                        Navigator.pop(context);
+
+                                        final Uri url = Uri.parse(
+                                          "https://wa.me/919205328795?text=${Uri
+                                              .encodeComponent(
+                                              "Hi, I need help regarding a technical issue.")}",
+                                        );
+
+                                        await launchUrl(
+                                          url,
+                                          mode: LaunchMode.externalApplication,
+                                        );
+                                      },
+                                    ),
+
+                                    const Divider(height: 1),
+
+                                    ListTile(
+                                      leading: CircleAvatar(
+                                        radius: 22,
+                                        backgroundColor: Colors.blue.shade50,
+                                        child: const Icon(
+                                          Icons.school_outlined,
+                                          color: Colors.blue,
+                                        ),
+                                      ),
+                                      title: const Text(
+                                        "Counselling Issue",
+                                        style: TextStyle(
+                                            fontWeight: FontWeight.w600),
+                                      ),
+                                      subtitle: const Text(
+                                        "Admission, Courses & Career Guidance",
+                                      ),
+                                      trailing: const Icon(
+                                          Icons.arrow_forward_ios, size: 16),
+                                      onTap: () async {
+                                        Navigator.pop(context);
+
+                                        final Uri url = Uri.parse(
+                                          "https://wa.me/919311209952?text=${Uri
+                                              .encodeComponent(
+                                              "Hi, I need counselling regarding admission/courses.")}",
+                                        );
+
+                                        await launchUrl(
+                                          url,
+                                          mode: LaunchMode.externalApplication,
+                                        );
+                                      },
+                                    ),
+
+                                    const SizedBox(height: 16),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        );
                       },
                     ),
                     const Divider(height: 1),
@@ -757,23 +1088,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       leading: const Icon(Icons.privacy_tip_outlined),
                       title: const Text("Privacy Policy"),
                       onTap: () async {
-                        final Uri url = Uri.parse("https://bodmaseducation.com/privacy-policy");
+                        final Uri url = Uri.parse(
+                          "https://bodmaseducation.com/privacy-policy",
+                        );
                         await launchUrl(url);
                       },
                     ),
                     const Divider(height: 1),
                     ListTile(
-                      leading: Icon(Icons.description_outlined),
-                      title: Text("Terms & Conditions"),
+                      leading: const Icon(Icons.description_outlined),
+                      title: const Text("Terms & Conditions"),
                       onTap: () async {
-                        final Uri url = Uri.parse("https://bodmaseducation.com/terms-conditions");
+                        final Uri url = Uri.parse(
+                          "https://bodmaseducation.com/terms-conditions",
+                        );
                         await launchUrl(url);
                       },
                     ),
                   ],
                 ),
               ),
-
               const SizedBox(height: 15),
 
               /// Logout Button
@@ -810,23 +1144,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
 
-//               const SizedBox(height: 20),
-//               SizedBox(
-//                 width: double.infinity,
-//                 child: ElevatedButton(
-//                   onPressed: () async {
-//                     await NotificationService.showTestNotification();
-// await NotificationService.showTestNotificationAfter5Sec();
-//
-//                   },
-//                   style: ElevatedButton.styleFrom(
-//                     foregroundColor: Colors.white,
-//                     backgroundColor: Colors.red,
-//                     padding: const EdgeInsets.symmetric(vertical: 14),
-//                   ),
-//                   child: const Text("demo check"),
-//                 ),
-//               ),
+              //               const SizedBox(height: 20),
+              //               SizedBox(
+              //                 width: double.infinity,
+              //                 child: ElevatedButton(
+              //                   onPressed: () async {
+              //                     await NotificationService.showTestNotification();
+              // await NotificationService.showTestNotificationAfter5Sec();
+              //
+              //                   },
+              //                   style: ElevatedButton.styleFrom(
+              //                     foregroundColor: Colors.white,
+              //                     backgroundColor: Colors.red,
+              //                     padding: const EdgeInsets.symmetric(vertical: 14),
+              //                   ),
+              //                   child: const Text("demo check"),
+              //                 ),
+              //               ),
             ],
           ),
         ),

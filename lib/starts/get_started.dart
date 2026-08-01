@@ -73,15 +73,16 @@ class _GetStartedState extends State<GetStarted> {
                   "assets/images/background_get.png",
                   fit: BoxFit.cover,
                 ),
+
                 Container(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [
-                        Colors.white.withValues(alpha: .15),
-                        Colors.white.withValues(alpha: .35),
-                        Colors.white,
+                        Colors.white.withValues(alpha: .10),
+                        Colors.white.withValues(alpha: .45),
+                        const Color(0xFFF8FCFB),
                       ],
                     ),
                   ),
@@ -117,40 +118,57 @@ class _GetStartedState extends State<GetStarted> {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
 
-                                  SizedBox(
+                                  /// IMAGE CARD
+                                  Container(
                                     height: 370,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(24),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: const Color(0xFF2D8C7C)
+                                              .withValues(alpha: .10),
+                                          blurRadius: 20,
+                                          offset: const Offset(0, 10),
+                                        ),
+                                      ],
+                                    ),
                                     child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(12), // Sabhi corners par radius
+                                      borderRadius: BorderRadius.circular(24),
                                       child: Image.asset(
                                         sliderItems[index]["image"]!,
-                                        fit: BoxFit.cover, // Ya BoxFit.contain agar wahi chahiye
+                                        fit: BoxFit.cover,
                                       ),
                                     ),
                                   ),
 
-                                  const SizedBox(height: 20),
+                                  const SizedBox(height: 25),
 
+                                  /// TITLE
                                   Text(
                                     sliderItems[index]["title"]!,
                                     textAlign: TextAlign.center,
                                     style: const TextStyle(
-                                      fontSize: 22,
+                                      fontSize: 24,
                                       fontWeight: FontWeight.bold,
-                                      color: Color(0xff1E3A8A),
+                                      color: Color(0xFF2D8C7C),
                                     ),
                                   ),
 
-                                  const SizedBox(height: 8),
+                                  const SizedBox(height: 10),
 
+                                  /// DESCRIPTION
                                   Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 15),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 18,
+                                    ),
                                     child: Text(
                                       sliderItems[index]["description"]!,
                                       textAlign: TextAlign.center,
                                       style: const TextStyle(
                                         fontSize: 16,
-                                        height: 1.5,
-                                        color: Colors.black54,
+                                        height: 1.6,
+                                        color: Color(0xFF5C706B),
                                       ),
                                     ),
                                   ),
@@ -160,25 +178,25 @@ class _GetStartedState extends State<GetStarted> {
                           ),
                         ),
 
-                        const SizedBox(height: 2),
+                        const SizedBox(height: 8),
 
-                        /// Indicator
+                        /// INDICATOR
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: List.generate(
                             sliderItems.length,
                                 (index) => AnimatedContainer(
                               duration: const Duration(milliseconds: 300),
-                              margin: const EdgeInsets.symmetric(horizontal: 4),
+                              margin: const EdgeInsets.symmetric(horizontal: 5),
                               height: 10,
-                              width: currentIndex == index ? 28 : 10,
+                              width: currentIndex == index ? 30 : 10,
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(20),
                                 gradient: currentIndex == index
                                     ? const LinearGradient(
                                   colors: [
-                                    Color(0xff2563EB),
-                                    Color(0xff38BDF8),
+                                    Color(0xFF63C5B5),
+                                    Color(0xFF2D8C7C),
                                   ],
                                 )
                                     : null,
@@ -193,44 +211,61 @@ class _GetStartedState extends State<GetStarted> {
                     ),
                   ),
 
-                  /// Button Bottom
+                  /// BUTTON
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 20),
+                    padding: const EdgeInsets.only(bottom: 22),
                     child: SizedBox(
                       width: double.infinity,
-                      height: 56,
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xff2563EB),
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(30),
+                      height: 58,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(30),
+                          gradient: const LinearGradient(
+                            colors: [
+                              Color(0xFF63C5B5),
+                              Color(0xFF2D8C7C),
+                            ],
                           ),
-                        ),
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const LoginScreen(),
-                            ),
-                          );
-                        },
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              "Get Started",
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            SizedBox(width: 8),
-                            Icon(
-                              Icons.arrow_forward,
-                              size: 22,
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF2D8C7C)
+                                  .withValues(alpha: .30),
+                              blurRadius: 15,
+                              offset: const Offset(0, 8),
                             ),
                           ],
+                        ),
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.transparent,
+                            shadowColor: Colors.transparent,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(30),
+                            ),
+                          ),
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const LoginScreen(),
+                              ),
+                            );
+                          },
+                          child: const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                "Get Started",
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              SizedBox(width: 8),
+                              Icon(Icons.arrow_forward_rounded, size: 22),
+                            ],
+                          ),
                         ),
                       ),
                     ),

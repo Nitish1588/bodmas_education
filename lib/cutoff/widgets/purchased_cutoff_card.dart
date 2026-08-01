@@ -18,16 +18,15 @@ class PurchasedCutoffCard extends StatelessWidget {
     required this.token,
     required this.downloadUrl,
   });
+
   Future<void> downloadAndOpenPDF(String url, {String? token}) async {
     try {
       final response = await http.get(
         Uri.parse(url),
-
         headers: {if (token != null) 'Authorization': 'Bearer $token'},
       );
 
       final dir = await getTemporaryDirectory();
-
       final file = File("${dir.path}/cutoff.pdf");
 
       await file.writeAsBytes(response.bodyBytes);
@@ -44,29 +43,33 @@ class PurchasedCutoffCard extends StatelessWidget {
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
-
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(15),
-
         gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
           colors: isPaid
-              ? [const Color(0xff5B86E5), const Color(0xff36D1DC)]
-              : [const Color(0xffFF9966), const Color(0xffFF5E62)],
+              ? const [Color(0xFF63C5B5), Color(0xFF2D8C7C)]
+              : const [Color(0xFFF8D98B), Color(0xFFE6B84D)],
         ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
-
       child: Row(
         children: [
           /// IMAGE
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
-
             child: Image.network(
               "${Env.imgCutoff}/${item.image}",
               width: 60,
               height: 60,
-
               fit: BoxFit.cover,
             ),
           ),
@@ -77,15 +80,11 @@ class PurchasedCutoffCard extends StatelessWidget {
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-
               children: [
                 Text(
                   item.productName,
-
                   maxLines: 2,
-
                   overflow: TextOverflow.ellipsis,
-
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 13,
@@ -99,18 +98,18 @@ class PurchasedCutoffCard extends StatelessWidget {
                   children: [
                     Text(
                       "₹${item.amount}",
-
-                      style: const TextStyle(color: Colors.white70),
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
 
-                    //const SizedBox(height: 4),
-                    Spacer(),
+                    const Spacer(),
 
                     Text(
                       DateFormat(
                         'dd MMM yy',
                       ).format(DateTime.parse(item.createdAt)),
-
                       style: const TextStyle(
                         color: Colors.white70,
                         fontSize: 11,
@@ -127,64 +126,35 @@ class PurchasedCutoffCard extends StatelessWidget {
           /// DOWNLOAD
           if (isPaid)
             InkWell(
-              // onTap: () {
-              //   final url = "$downloadUrl/${item.packageId}";
-              //
-              //   Navigator.push(
-              //     context,
-              //
-              //     MaterialPageRoute(
-              //       builder: (_) {
-              //         return Scaffold(
-              //           appBar: AppBar(title: Text(item.productName)),
-              //
-              //           body: SfPdfViewer.network(
-              //             url,
-              //
-              //             headers: {'Authorization': 'Bearer $token'},
-              //             canShowScrollHead: true,
-              //             canShowPaginationDialog: true,
-              //           ),
-              //         );
-              //       },
-              //     ),
-              //   );
-              // },
               onTap: () {
                 final pdfUrl = "$downloadUrl/${item.packageId}";
-
                 downloadAndOpenPDF(pdfUrl, token: token);
               },
-
               child: Container(
                 padding: const EdgeInsets.all(10),
-
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: Colors.white,
-
-                  borderRadius: BorderRadius.circular(50),
+                  shape: BoxShape.circle,
                 ),
-
-                child: const Icon(Icons.download_rounded, color: Colors.blue),
+                child: const Icon(
+                  Icons.download_rounded,
+                  color: Color(0xFF2D8C7C),
+                ),
               ),
             ),
 
           /// PENDING
           if (!isPaid)
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
               decoration: BoxDecoration(
                 color: Colors.white,
-
                 borderRadius: BorderRadius.circular(30),
               ),
-
               child: const Text(
                 "PENDING",
-
                 style: TextStyle(
-                  color: Colors.red,
+                  color: Color(0xFFB7791F),
                   fontWeight: FontWeight.bold,
                   fontSize: 11,
                 ),

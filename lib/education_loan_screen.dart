@@ -13,7 +13,7 @@ class EducationLoanScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFBFDFF),
+      backgroundColor: const Color(0xFFF8FAF9),
       appBar: AppBar(title: const Text("Education Loan & scholarship"),
         actions: [
           IconButton(
@@ -54,7 +54,7 @@ class EducationLoanScreen extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xff1E5BE0),
+                  color: Color(0xFF0F766E),
                 ),
               ),
 
@@ -78,10 +78,10 @@ class EducationLoanScreen extends StatelessWidget {
 
               // CARDS
               _buildCard(
-                borderColor: Colors.blue,
+                borderColor: const Color(0xFF0F766E),
                 icon: Icons.school,
                 title: "Access to Quality Education",
-                titleColor: Colors.blue,
+                titleColor: const Color(0xFF0F766E),
                 description:
                     "High tuition fees at top institutions and study abroad programs may not be affordable for every family. "
                     "Education loans help students pursue them based on merit and career goals, not just affordability.",
@@ -90,10 +90,10 @@ class EducationLoanScreen extends StatelessWidget {
               const SizedBox(height: 15),
 
               _buildCard(
-                borderColor: Colors.green,
+                borderColor: const Color(0xFFD4A017),
                 icon: Icons.attach_money,
                 title: "Financial Flexibility for Families",
-                titleColor: Colors.green,
+                titleColor: const Color(0xFFD4A017),
                 description:
                     "Paying higher education costs upfront can strain a family’s finances. Education loans spread the cost over"
                     " time, helping avoid selling assets or using savings.",
@@ -102,10 +102,10 @@ class EducationLoanScreen extends StatelessWidget {
               const SizedBox(height: 15),
 
               _buildCard(
-                borderColor: Colors.orange,
+                borderColor: const Color(0xFFB7791F),
                 icon: Icons.trending_up,
                 title: "Investing in Your Future",
-                titleColor: Colors.orange,
+                titleColor: const Color(0xFFB7791F),
                 description:
                     "Education loans are an investment that help students gain skills, qualifications, and better career opportunities.",
               ),
@@ -113,10 +113,10 @@ class EducationLoanScreen extends StatelessWidget {
               const SizedBox(height: 15),
 
               _buildCard(
-                borderColor: Colors.red,
+                borderColor: const Color(0xFF0F4C81),
                 icon: Icons.public,
                 title: "Supports Higher Studies Abroad",
-                titleColor: Colors.red,
+                titleColor: const Color(0xFF0F4C81),
                 description:
                     "Studying abroad can be expensive due to tuition and living costs. Education loans make it possible by "
                     "supporting international education and better career opportunities.",
@@ -141,7 +141,7 @@ class EducationLoanScreen extends StatelessWidget {
                   },
                   style: ElevatedButton.styleFrom(
                     elevation: 0,
-                    backgroundColor: const Color(0xFF2563EB),
+                    backgroundColor: const Color(0xFF0F766E),
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
@@ -164,7 +164,7 @@ class EducationLoanScreen extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xff0F5EFF),
+                  color: Color(0xFF0F172A),
                 ),
               ),
 
@@ -182,42 +182,42 @@ class EducationLoanScreen extends StatelessWidget {
                   children: const [
                     LoanTypeCard(
                       icon: Icons.lock,
-                      color: Color(0xff0F5EFF),
+                      color: Color(0xFF0F766E),
                       title: "Secured Loan",
                       subtitle: "Low interest with collateral support",
                     ),
 
                     LoanTypeCard(
                       icon: Icons.account_balance_wallet,
-                      color: Color(0xff1DB954),
+                      color: Color(0xFFD4A017),
                       title: "Unsecured Loan",
                       subtitle: "No collateral needed",
                     ),
 
                     LoanTypeCard(
                       icon: Icons.flight_takeoff,
-                      color: Color(0xffFF9800),
+                      color: Color(0xFFB7791F),
                       title: "Study Abroad",
                       subtitle: "Travel + tuition coverage",
                     ),
 
                     LoanTypeCard(
                       icon: Icons.account_balance,
-                      color: Color(0xffE53935),
+                      color: Color(0xFF0F4C81),
                       title: "Govt Loan",
                       subtitle: "Subsidized education support",
                     ),
 
                     LoanTypeCard(
                       icon: Icons.school,
-                      color: Color(0xff7E57C2),
+                      color: Color(0xFF7C3AED),
                       title: "Skill Loan",
                       subtitle: "Professional course funding",
                     ),
 
                     LoanTypeCard(
                       icon: Icons.add_circle,
-                      color: Color(0xff00ACC1),
+                      color: Color(0xFF0891B2),
                       title: "Top-Up Loan",
                       subtitle: "Extra financial support",
                     ),
@@ -235,7 +235,7 @@ class EducationLoanScreen extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xff0F5EFF),
+                  color: Color(0xFF0F172A),
                 ),
               ),
 
@@ -261,7 +261,7 @@ class EducationLoanScreen extends StatelessWidget {
                 child: Column(
                   children: const [
                     DurationCard(
-                      color: Color(0xff0F5EFF),
+                      color: Color(0xFF0F766E),
                       icon: Icons.menu_book_rounded,
                       title: "Study Period",
                       subtitle: "Course duration with partial EMI",
@@ -270,7 +270,7 @@ class EducationLoanScreen extends StatelessWidget {
                     SizedBox(height: 14),
 
                     DurationCard(
-                      color: Color(0xff1DB954),
+                      color: Color(0xFFD4A017),
                       icon: Icons.hourglass_bottom_rounded,
                       title: "Grace Period",
                       subtitle: "6-12 months after course completion",
@@ -279,7 +279,7 @@ class EducationLoanScreen extends StatelessWidget {
                     SizedBox(height: 14),
 
                     DurationCard(
-                      color: Color(0xffFF9800),
+                      color: Color(0xFFB7791F),
                       icon: Icons.credit_card,
                       title: "Repayment",
                       subtitle: "EMI repayment for 5-15 years",
@@ -298,7 +298,7 @@ class EducationLoanScreen extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xff0F5EFF),
+                  color: Color(0xFF0F172A),
                 ),
               ),
 
@@ -315,25 +315,25 @@ class EducationLoanScreen extends StatelessWidget {
                   childAspectRatio: 1.15,
                   children: const [
                     FactorCard(
-                      color: Color(0xff0F5EFF),
+                      color: Color(0xFF0F766E),
                       icon: Icons.attach_money,
                       title: "Loan Amount",
                     ),
 
                     FactorCard(
-                      color: Color(0xff1DB954),
+                      color: Color(0xFFD4A017),
                       icon: Icons.school,
                       title: "Course Type",
                     ),
 
                     FactorCard(
-                      color: Color(0xffFF9800),
+                      color: Color(0xFFB7791F),
                       icon: Icons.account_balance,
                       title: "Bank Policies",
                     ),
 
                     FactorCard(
-                      color: Color(0xffE53935),
+                      color: Color(0xFF0F4C81),
                       icon: Icons.bar_chart,
                       title: "Income Potential",
                     ),
@@ -351,7 +351,7 @@ class EducationLoanScreen extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xff0F5EFF),
+                  color: Color(0xFF0F172A),
                 ),
               ),
 
@@ -377,7 +377,7 @@ class EducationLoanScreen extends StatelessWidget {
                 child: Column(
                   children: const [
                     InterestCard(
-                      color: Color(0xff0F5EFF),
+                      color: Color(0xFF0F766E),
                       icon: Icons.push_pin,
                       title: "Fixed Interest",
                       subtitle: "Stable EMI throughout tenure",
@@ -386,7 +386,7 @@ class EducationLoanScreen extends StatelessWidget {
                     SizedBox(height: 14),
 
                     InterestCard(
-                      color: Color(0xff1DB954),
+                      color: Color(0xFFD4A017),
                       icon: Icons.show_chart,
                       title: "Floating Interest",
                       subtitle: "Rates change with market trends",
@@ -402,7 +402,7 @@ class EducationLoanScreen extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xff0F5EFF),
+                  color: Color(0xFF0F172A),
                 ),
               ),
 
@@ -446,7 +446,7 @@ class EducationLoanScreen extends StatelessWidget {
 
                   style: ElevatedButton.styleFrom(
                     elevation: 0,
-                    backgroundColor: const Color(0xFF2563EB),
+                    backgroundColor: const Color(0xFF0F766E),
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
@@ -804,13 +804,13 @@ class SmallInterestCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Color(0xFFDEE8FA),
+        color: Color(0xFFE8F5F3),
         borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, color: Color(0xff0F5EFF), size: 30),
+          Icon(icon, color: Color(0xFF0F766E), size: 30),
 
           const SizedBox(height: 10),
 
@@ -818,7 +818,7 @@ class SmallInterestCard extends StatelessWidget {
             title,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              color: Color(0xff0F5EFF),
+              color: Color(0xFF0F766E),
               fontWeight: FontWeight.bold,
             ),
           ),

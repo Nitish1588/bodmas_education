@@ -12,7 +12,7 @@ class _ManagementMentorshipScreenState extends State<ManagementMentorshipScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFBFDFF),
+      backgroundColor: const Color(0xFFF8FAF9),
       appBar: AppBar(
         title: const Text("Mentorship Program for Management"),
       ),
@@ -43,7 +43,7 @@ class _ManagementMentorshipScreenState extends State<ManagementMentorshipScreen>
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF3B82F6),
+                      color: Color(0xFF2D8C7C),
                     ),
                   ),
 
@@ -71,7 +71,7 @@ class _ManagementMentorshipScreenState extends State<ManagementMentorshipScreen>
                     style: TextStyle(
                       fontSize: 19,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF3B82F6),
+                      color: Color(0xFF2D8C7C),
                     ),
                   ),
 
@@ -100,7 +100,7 @@ class _ManagementMentorshipScreenState extends State<ManagementMentorshipScreen>
                     height: 45,
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF3B81F4),
+                        backgroundColor: const Color(0xFF2D8C7C),
                         foregroundColor: const Color(0xFFFFFFFF), // White text
                       ),
                       child: const Text("Read More..."),

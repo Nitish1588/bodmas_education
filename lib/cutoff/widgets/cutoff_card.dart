@@ -78,7 +78,7 @@ class _CutoffCardState extends State<CutoffCard>
 
         gradient: const LinearGradient(
           colors: [
-            Color(0xFFF5FCFF),
+            Color(0xFFF4FBF9),
             Colors.white,
           ],
           begin: Alignment.topLeft,
@@ -87,7 +87,7 @@ class _CutoffCardState extends State<CutoffCard>
 
         boxShadow: [
           BoxShadow(
-            color: Colors.blue.withValues(alpha: 0.08),
+            color: const Color(0xFF2D8C7C).withValues(alpha: 0.10),
             blurRadius: 14,
             offset: const Offset(0, 6),
           ),
@@ -198,7 +198,7 @@ class _CutoffCardState extends State<CutoffCard>
                   padding:
                   const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: Color(0xFFBFF2FF),
+                    color: Color(0xFFEAF8F5),
                     borderRadius: BorderRadius.circular(20),
 
                     boxShadow: [
@@ -299,7 +299,7 @@ class _CutoffCardState extends State<CutoffCard>
                   style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF2663E9),
+                    color: Color(0xFF0F172A),
                     height: 1.2,
                   ),
                 ),
@@ -326,7 +326,7 @@ class _CutoffCardState extends State<CutoffCard>
                       "₹${widget.cutoff.salePrice}",
 
                       style: const TextStyle(
-                        color: Colors.green,
+                        color: Color(0xFF2D8C7C),
                         fontWeight: FontWeight.bold,
                         fontSize: 18,
                       ),
@@ -403,8 +403,8 @@ class _CutoffCardState extends State<CutoffCard>
 
         gradient: const LinearGradient(
           colors: [
-            Color(0xFFFFFAA0),
-            Color(0xFFFFF176),
+            Color(0xFFEAF8F5),
+            Color(0xFFCDEFE7),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -412,7 +412,7 @@ class _CutoffCardState extends State<CutoffCard>
 
         boxShadow: [
           BoxShadow(
-            color: Colors.yellow.withValues(alpha: 0.25),
+            color: const Color(0xFF2D8C7C).withValues(alpha: 0.18),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -435,7 +435,7 @@ class _CutoffCardState extends State<CutoffCard>
           text,
 
           style: TextStyle(
-            color: Colors.red.shade700,
+            color: const Color(0xFF2D8C7C),
             fontWeight: FontWeight.bold,
             fontSize: 15,
             letterSpacing: 0.75,
@@ -471,12 +471,15 @@ class LoadMoreWidget extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
           gradient: const LinearGradient(
-            colors: [Color(0xFF4FACFE), Color(0xFF007BFF),],
+            colors: [
+              Color(0xFF63C5B5),
+              Color(0xFF2D8C7C),
+            ],
             begin: Alignment.topLeft, end: Alignment.bottomRight,
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.blueAccent.withValues(alpha: 0.35),
+              color: const Color(0xFF2D8C7C).withValues(alpha: 0.28),
               blurRadius: 12, offset: const Offset(0, 6),
             ),
           ],
@@ -537,10 +540,10 @@ class LoadMoreWidget extends StatelessWidget {
         ),
 
         decoration: BoxDecoration(
-          color: Colors.blue.shade50,
+          color: const Color(0xFFEAF8F5),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: Colors.blue.shade100,
+            color: const Color(0xFFCDEFE7),
           ),
         ),
 
@@ -551,7 +554,7 @@ class LoadMoreWidget extends StatelessWidget {
           children: [
             Icon(
               Icons.check_circle_outline_rounded,
-              color: Colors.blue.shade400,
+              color: const Color(0xFF2D8C7C),
               size: 20,
             ),
 
@@ -560,7 +563,7 @@ class LoadMoreWidget extends StatelessWidget {
             Text(
               "No More Data",
               style: TextStyle(
-                color: Colors.blueGrey.shade600,
+                color: const Color(0xFF2D8C7C),
                 fontSize: 15,
                 fontWeight: FontWeight.w500,
               ),

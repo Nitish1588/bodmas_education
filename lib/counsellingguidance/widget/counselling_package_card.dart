@@ -21,21 +21,20 @@ class CounsellingPackageCard extends StatelessWidget {
     required this.price,
     required this.gst,
     required this.total,
-
-    /// optional
     this.page,
     this.link,
   });
 
   /// HANDLE BOTH
   Future<void> _handleTap(BuildContext context) async {
-    /// OPEN PAGE
     if (page != null) {
-      Navigator.push(context, MaterialPageRoute(builder: (context) => page!));
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => page!),
+      );
       return;
     }
 
-    /// OPEN LINK
     if (link != null && link!.isNotEmpty) {
       final Uri uri = Uri.parse(link!);
       Navigator.push(
@@ -66,7 +65,7 @@ class CounsellingPackageCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(25),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: .05),
+            color: const Color(0xFF2D8C7C).withValues(alpha: .08),
             blurRadius: 25,
             offset: const Offset(0, 10),
           ),
@@ -100,7 +99,7 @@ class CounsellingPackageCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: titleSize,
                     fontWeight: FontWeight.w800,
-                    color: const Color(0xff111827),
+                    color: const Color(0xFF2D8C7C),
                     height: 1.25,
                   ),
                 ),
@@ -114,9 +113,14 @@ class CounsellingPackageCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
                     gradient: const LinearGradient(
-                      colors: [Color(0xffF8FAFF), Color(0xffEEF3FF)],
+                      colors: [
+                        Color(0xFFF6FBFA),
+                        Color(0xFFEAF8F5),
+                      ],
                     ),
-                    border: Border.all(color: const Color(0xffDCE7FF)),
+                    border: Border.all(
+                      color: const Color(0xFFCDEFE7),
+                    ),
                   ),
                   child: Column(
                     children: [
@@ -130,13 +134,11 @@ class CounsellingPackageCard extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: priceSize,
                                 fontWeight: FontWeight.w800,
-                                color: const Color(0xff111827),
+                                color: const Color(0xFF111827),
                               ),
                             ),
                           ),
-
                           const SizedBox(width: 10),
-
                           Flexible(
                             child: Text(
                               "+ GST $gst",
@@ -155,7 +157,7 @@ class CounsellingPackageCard extends StatelessWidget {
 
                       Container(
                         height: 1,
-                        color: Colors.blue.withValues(alpha: .08),
+                        color: const Color(0xFF2D8C7C).withValues(alpha: .10),
                       ),
 
                       const SizedBox(height: 12),
@@ -183,13 +185,12 @@ class CounsellingPackageCard extends StatelessWidget {
                                 ),
                               ),
                             ),
-
                             Flexible(
                               child: Text(
                                 total,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  color: const Color(0xff2457FF),
+                                  color: const Color(0xFF2D8C7C),
                                   fontWeight: FontWeight.w800,
                                   fontSize: width * .055,
                                 ),
@@ -214,11 +215,15 @@ class CounsellingPackageCard extends StatelessWidget {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(15),
                       gradient: const LinearGradient(
-                        colors: [Color(0xff2B65FF), Color(0xff1440D8)],
+                        colors: [
+                          Color(0xFF63C5B5),
+                          Color(0xFF2D8C7C),
+                        ],
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xff2457FF).withValues(alpha: .35),
+                          color: const Color(0xFF2D8C7C)
+                              .withValues(alpha: .30),
                           blurRadius: 20,
                           offset: const Offset(0, 10),
                         ),
@@ -238,9 +243,7 @@ class CounsellingPackageCard extends StatelessWidget {
                             ),
                           ),
                         ),
-
                         const SizedBox(width: 8),
-
                         Container(
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(

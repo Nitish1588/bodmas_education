@@ -17,11 +17,13 @@ Widget inputField(
     decoration: InputDecoration(
       labelText: label,
       labelStyle: TextStyle(color: Color(0xFF333333)),
-
-      prefixIcon: Icon(icon),
+      prefixIcon: Icon(
+        icon,
+        color: const Color(0xFF2D8C7C),
+      ),
 
       filled: true,
-      fillColor: Colors.grey.shade100,
+      fillColor: const Color(0xFFF6FAF9),
 
       contentPadding: const EdgeInsets.symmetric(vertical: 15, horizontal: 15),
 
@@ -31,7 +33,7 @@ Widget inputField(
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide(color: Color(0xFF0d6efd), width: 2),
+        borderSide: BorderSide(color: Color(0xFF2D8C7C), width: 2),
       ),
 
       border: OutlineInputBorder(
@@ -51,7 +53,7 @@ Widget dropdownField({
   return DropdownButtonFormField<String>(
     isExpanded: true,
     initialValue: value,
-
+    iconEnabledColor: const Color(0xFF2D8C7C),
     menuMaxHeight: 250, // 👈 dropdown list height control
     //itemHeight: 50,     // 👈 compact items
 
@@ -91,7 +93,7 @@ Widget dropdownField({
       EdgeInsets.symmetric(vertical: 15, horizontal: 15),
 
       filled: true,
-      fillColor: Colors.grey.shade100,
+      fillColor: const Color(0xFFF6FAF9),
 
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
@@ -100,7 +102,7 @@ Widget dropdownField({
 
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide(color: Color(0xFF0d6efd), width: 2),
+        borderSide: BorderSide(color: Color(0xFF2D8C7C), width: 2),
       ),
     ),
   );

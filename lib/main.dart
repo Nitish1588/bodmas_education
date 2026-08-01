@@ -20,7 +20,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       theme: ThemeData(
         appBarTheme: AppBarTheme(
-          backgroundColor: Color(0xFF1557D6),
+          backgroundColor: const Color(0xFF0B6E5D),
           titleTextStyle: TextStyle(
             color: Color(0xFFFFFFFF),
             fontSize: 20,

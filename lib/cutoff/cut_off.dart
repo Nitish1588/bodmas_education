@@ -277,7 +277,7 @@ class _CutOffScreenState extends State<CutOffScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFBFDFF),
+      backgroundColor: const Color(0xFFF8FAF9),
 
       appBar: AppBar(
         title: const Text("Cut-Off"),
@@ -313,17 +313,16 @@ class _CutOffScreenState extends State<CutOffScreen> {
                   selectedCourseId = value;
                 });
               },
-
               onStateChanged: (value) {
                 setState(() {
                   selectedStateId = value;
                 });
               },
-
               onSearch: () {
                 loadCutoffs(isNewSearch: true);
               },
             ),
+
             const SizedBox(height: 20),
 
             ListView.builder(
@@ -336,17 +335,12 @@ class _CutOffScreenState extends State<CutOffScreen> {
                 return CutoffCard(
                   cutoff: item,
                   expanded: expandedIndex == index,
-
                   onToggle: () {
                     setState(() {
-                      if (expandedIndex == index) {
-                        expandedIndex = null;
-                      } else {
-                        expandedIndex = index;
-                      }
+                      expandedIndex =
+                      expandedIndex == index ? null : index;
                     });
                   },
-
                   onPay: () {
                     handlePayment(item);
                   },
@@ -354,7 +348,6 @@ class _CutOffScreenState extends State<CutOffScreen> {
               },
             ),
 
-            /// LOAD MORE BUTTON
             LoadMoreWidget(
               hasMoreData: hasMoreData,
               isLoadingMore: isLoadingMore,

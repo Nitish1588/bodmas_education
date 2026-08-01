@@ -19,7 +19,6 @@ class _SplashScreenState extends State<SplashScreen> {
     super.initState();
     // Start authentication check when the splash screen loads
     checkLogin();
-
     getAppVersion();
   }
 
@@ -36,7 +35,7 @@ class _SplashScreenState extends State<SplashScreen> {
   /// the user is redirected to the appropriate screen.
   void checkLogin() async {
     // Keep the splash screen visible for few seconds
-    await Future.delayed(const Duration(seconds: 100));
+    await Future.delayed(const Duration(seconds: 2));
 
     // Retrieve the saved authentication token
     String? token = await Session.getToken();
@@ -73,13 +72,13 @@ class _SplashScreenState extends State<SplashScreen> {
         height: double.infinity,
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
             colors: [
-              Color(0xffEEF8FF),
-              Color(0xffDDF4FF),
-              Color(0xffE9F7FF),
-              Color(0xffF8FCFF),
+              Color(0xFFF7FCFB),
+              Color(0xFFEAF8F5),
+              Color(0xFFD8F3EC),
+              Color(0xFFFFFFFF),
             ],
           ),
         ),
@@ -99,54 +98,50 @@ class _SplashScreenState extends State<SplashScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        /// Logo
+                        /// LOGO
                         Container(
                           height: 150,
                           width: 150,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             gradient: const LinearGradient(
-                              colors: [Color(0xff5B86E5), Color(0xff36D1DC)],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [Color(0xFF63C5B5), Color(0xFF2D8C7C)],
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.blue.withValues(alpha: .25),
+                                color: const Color(
+                                  0xFF2D8C7C,
+                                ).withValues(alpha: .28),
                                 blurRadius: 35,
                                 spreadRadius: 5,
                               ),
                             ],
                           ),
-
                           child: Center(
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(200),
                               child: Image.asset(
-                                'assets/images/Logo.png',
+                                'assets/images/logo_bd.png',
                                 width: 148,
                                 height: 148,
                                 fit: BoxFit.cover,
                               ),
                             ),
                           ),
-
-                          // child: const Center(
-                          //   child: Image(
-                          //     image: AssetImage('assets/images/logo.webp'),
-                          //     width: 150,
-                          //     height: 80,
-                          //   ),
-                          // ),
                         ),
 
                         const SizedBox(height: 35),
 
+                        /// BODMAS
                         ShaderMask(
                           shaderCallback: (bounds) {
                             return const LinearGradient(
                               colors: [
-                                Color(0xff2F80ED),
-                                Color(0xff56CCF2),
-                                Color(0xff00C9A7),
+                                Color(0xFF00897B),
+                                Color(0xFF2D8C7C),
+                                Color(0xFF6BC9B6),
                               ],
                             ).createShader(bounds);
                           },
@@ -163,18 +158,20 @@ class _SplashScreenState extends State<SplashScreen> {
 
                         const SizedBox(height: 8),
 
+                        /// EDUCATION
                         const Text(
                           "EDUCATION",
                           style: TextStyle(
                             fontSize: 22,
-                            fontWeight: FontWeight.w500,
-                            color: Color(0xff4A6FA5),
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF4D6B66),
                             letterSpacing: 8,
                           ),
                         ),
 
                         const SizedBox(height: 28),
 
+                        /// QUOTE CARD
                         Container(
                           margin: const EdgeInsets.symmetric(horizontal: 35),
                           padding: const EdgeInsets.symmetric(
@@ -182,13 +179,18 @@ class _SplashScreenState extends State<SplashScreen> {
                             vertical: 18,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: .75),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: Colors.white, width: 1.5),
+                            color: Colors.white.withValues(alpha: .90),
+                            borderRadius: BorderRadius.circular(22),
+                            border: Border.all(
+                              color: const Color(0xFFD7EEE8),
+                              width: 1.5,
+                            ),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.blue.withValues(alpha: .08),
-                                blurRadius: 20,
+                                color: const Color(
+                                  0xFF2D8C7C,
+                                ).withValues(alpha: .08),
+                                blurRadius: 22,
                                 offset: const Offset(0, 10),
                               ),
                             ],
@@ -197,7 +199,7 @@ class _SplashScreenState extends State<SplashScreen> {
                             children: [
                               Icon(
                                 Icons.auto_stories_rounded,
-                                color: Color(0xff2F80ED),
+                                color: Color(0xFF2D8C7C),
                                 size: 40,
                               ),
                               SizedBox(height: 10),
@@ -207,8 +209,8 @@ class _SplashScreenState extends State<SplashScreen> {
                                 style: TextStyle(
                                   fontSize: 17,
                                   height: 1.5,
-                                  color: Color(0xff4F5D75),
-                                  fontWeight: FontWeight.w500,
+                                  color: Color(0xFF4E5F5B),
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ],
@@ -217,13 +219,14 @@ class _SplashScreenState extends State<SplashScreen> {
 
                         const SizedBox(height: 45),
 
+                        /// LOADING INDICATOR
                         const SizedBox(
-                          width: 34,
-                          height: 34,
+                          width: 36,
+                          height: 36,
                           child: CircularProgressIndicator(
                             strokeWidth: 3,
                             valueColor: AlwaysStoppedAnimation(
-                              Color(0xff2F80ED),
+                              Color(0xFF2D8C7C),
                             ),
                           ),
                         ),
@@ -233,14 +236,16 @@ class _SplashScreenState extends State<SplashScreen> {
                         const Text(
                           "Loading...",
                           style: TextStyle(
-                            color: Color(0xff6C7A89),
+                            color: Color(0xFF5C706B),
                             fontSize: 15,
-                            fontWeight: FontWeight.w500,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.5,
                           ),
                         ),
 
                         const SizedBox(height: 40),
 
+                        /// PREMIUM ICONS
                         Wrap(
                           alignment: WrapAlignment.center,
                           spacing: 18,
@@ -248,27 +253,27 @@ class _SplashScreenState extends State<SplashScreen> {
                           children: const [
                             Icon(
                               Icons.menu_book_rounded,
-                              color: Color(0xff56CCF2),
+                              color: Color(0xFF2D8C7C),
                               size: 32,
                             ),
                             Icon(
                               Icons.school_rounded,
-                              color: Color(0xff2F80ED),
+                              color: Color(0xFF3B82F6),
                               size: 32,
                             ),
                             Icon(
                               Icons.workspace_premium_rounded,
-                              color: Colors.orange,
+                              color: Color(0xFFF59E0B),
                               size: 32,
                             ),
                             Icon(
                               Icons.lightbulb_rounded,
-                              color: Colors.amber,
+                              color: Color(0xFF10B981),
                               size: 32,
                             ),
                             Icon(
                               Icons.emoji_events_rounded,
-                              color: Colors.deepOrange,
+                              color: Color(0xFFEF4444),
                               size: 32,
                             ),
                           ],
@@ -276,16 +281,12 @@ class _SplashScreenState extends State<SplashScreen> {
 
                         const SizedBox(height: 40),
 
-                        // const Text(
-                        //   "Version 1.0",
-                        //   style: TextStyle(color: Colors.black45, fontSize: 13),
-                        // ),
-
                         Text(
                           "Version $appVersion",
                           style: const TextStyle(
                             color: Colors.black45,
                             fontSize: 13,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
 

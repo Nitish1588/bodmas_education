@@ -59,7 +59,7 @@ class _BlogScreenState extends State<BlogScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFBFDFF),
+      backgroundColor: const Color(0xFFF8FAF9),
       appBar: AppBar(title: const Text("Blogs"),
         actions: [
           IconButton(
@@ -104,6 +104,7 @@ class _BlogScreenState extends State<BlogScreen> {
             /// BLOG GRID
             Expanded(
               child: RefreshIndicator(
+                color: const Color(0xFF0B6E5D),
                 onRefresh: refreshBlogs,
                 child: initialLoading
                     ? GridView.builder(
@@ -143,7 +144,6 @@ class _BlogScreenState extends State<BlogScreen> {
             ),
             const SizedBox(height: 10),
 
-
             /// LOAD MORE BUTTON
             if (hasMore && !loadMoreLoading)
               SizedBox(
@@ -152,7 +152,7 @@ class _BlogScreenState extends State<BlogScreen> {
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     elevation: 0,
-                    backgroundColor: const Color(0xFF2563EB),
+                    backgroundColor: const Color(0xFF0B6E5D),
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),

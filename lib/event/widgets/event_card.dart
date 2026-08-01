@@ -65,7 +65,7 @@ class EventCard extends StatelessWidget {
                 Row(
                   children: [
                     const Icon(Icons.location_on,
-                        size: 16, color: Color(0xFF4C81F4)),
+                        size: 16, color: Color(0xFF0F6B5A)),
                     const SizedBox(width: 4),
                     Text(
                       event['location'],
@@ -74,7 +74,7 @@ class EventCard extends StatelessWidget {
 
                     const SizedBox(width: 20),
                     const Icon(Icons.date_range,
-                        size: 16, color: Color(0xFF4C81F4)),
+                        size: 16, color: Color(0xFF0F6B5A)),
                     const SizedBox(width: 4),
                     Text(
                       date,

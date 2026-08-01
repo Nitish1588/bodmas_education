@@ -12,10 +12,7 @@ import '../floating_social_menu.dart';
 class MainMenu extends StatefulWidget {
   final int initialIndex;
 
-  const MainMenu({
-    super.key,
-    this.initialIndex = 0,
-  });
+  const MainMenu({super.key, this.initialIndex = 0});
 
   @override
   State<MainMenu> createState() => _MainMenuState();
@@ -65,19 +62,12 @@ class _MainMenuState extends State<MainMenu> {
         }
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFFFBFDFF),
+        backgroundColor: const Color(0xFFF8FAF9),
         body: Stack(
           children: [
-            IndexedStack(
-              index: selectedIndex,
-              children: screens,
-            ),
+            IndexedStack(index: selectedIndex, children: screens),
 
-            Positioned(
-              right: 8,
-              bottom: 10,
-              child: FloatingSocialMenu(),
-            ),
+            Positioned(right: 8, bottom: 10, child: FloatingSocialMenu()),
           ],
         ),
 
@@ -116,39 +106,37 @@ class CustomNavBar extends StatelessWidget {
     required this.onTap,
   });
 
+
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
     final ScrollController scrollController = ScrollController();
 
     return SafeArea(
-
       child: Container(
-        margin: EdgeInsets.symmetric(
-          horizontal: width * 0.01,
-         // vertical: width * 0.02,
-        ),
-        padding: EdgeInsets.symmetric(vertical: width * 0.02),
+        margin: EdgeInsets.symmetric(horizontal: width * 0.01),
+        padding: EdgeInsets.symmetric(vertical: width * 0.01),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(width * 0.04),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
-              blurRadius: 12,
+              color: const Color(0xFF2D8C7C).withValues(alpha: 0.10),
+              blurRadius: 14,
+              offset: const Offset(0, 5),
             ),
           ],
         ),
         child: Scrollbar(
           controller: scrollController,
-          thumbVisibility: true, // always visible
+          thumbVisibility: true,
           trackVisibility: false,
           thickness: 4,
-          radius: Radius.circular(20),
+          radius: const Radius.circular(20),
           child: SingleChildScrollView(
             controller: scrollController,
             scrollDirection: Axis.horizontal,
-            physics: BouncingScrollPhysics(), // smooth feel
+            physics: const BouncingScrollPhysics(),
             child: Row(
               children: List.generate(items.length, (index) {
                 final isSelected = selectedIndex == index;
@@ -158,21 +146,38 @@ class CustomNavBar extends StatelessWidget {
                   onTap: () => onTap(index),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 250),
-                    margin: EdgeInsets.symmetric(horizontal: width * 0.015),
+                    curve: Curves.easeInOut,
+                    margin: EdgeInsets.symmetric(horizontal: 1),
                     padding: EdgeInsets.symmetric(
-                      horizontal: isSelected ? width * 0.04 : width * 0.025,
-                      vertical: width * 0.015,
+                      horizontal: isSelected ? width * 0.03 : width * 0.03,
+                      vertical: width * 0.018,
                     ),
                     decoration: BoxDecoration(
                       gradient: isSelected
-                          ? LinearGradient(
-                              colors: [
-                                Colors.blue.withValues(alpha: 0.25),
-                                Colors.blue.withValues(alpha: 0.05),
-                              ],
+                          ? const LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [Color(0xFFE8F8F4), Color(0xFFD4F1EA)],
                             )
                           : null,
-                      borderRadius: BorderRadius.circular(width * 0.03),
+                      borderRadius: BorderRadius.circular(width * 0.025),
+                      border: Border.all(
+                        color: isSelected
+                            ? const Color(0xFF63C5B5)
+                            : Colors.transparent,
+                        width: 1.3,
+                      ),
+                      boxShadow: isSelected
+                          ? [
+                              BoxShadow(
+                                color: const Color(
+                                  0xFF2D8C7C,
+                                ).withValues(alpha: 0.15),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                            ]
+                          : [],
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -184,7 +189,7 @@ class CustomNavBar extends StatelessWidget {
                             item.icon,
                             size: width * 0.06,
                             color: isSelected
-                                ? Colors.blue
+                                ? const Color(0xFF2D8C7C)
                                 : Colors.grey.shade600,
                           ),
                         ),
@@ -194,11 +199,11 @@ class CustomNavBar extends StatelessWidget {
                           style: TextStyle(
                             fontSize: width * 0.028,
                             color: isSelected
-                                ? Colors.blue
+                                ? const Color(0xFF2D8C7C)
                                 : Colors.grey.shade600,
                             fontWeight: isSelected
-                                ? FontWeight.w600
-                                : FontWeight.normal,
+                                ? FontWeight.w700
+                                : FontWeight.w500,
                           ),
                         ),
                       ],

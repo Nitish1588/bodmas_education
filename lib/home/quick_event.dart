@@ -34,7 +34,7 @@ class _QuickEventSectionState extends State<QuickEventSection> {
             child: Center(
               child: RotatingWaves(
                 size: 150,
-                color: Colors.lightBlue,
+                color: Color(0xFF2D8C7C),
                 centered: true,
               ),
             ),
@@ -59,11 +59,17 @@ class _QuickEventSectionState extends State<QuickEventSection> {
                     padding: const EdgeInsets.all(11),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      gradient: LinearGradient(
-                        colors: [Colors.blue.shade700, Colors.indigo.shade500],
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFF63C5B5), Color(0xFF2D8C7C)],
                       ),
                       boxShadow: [
-                        BoxShadow(color: Colors.blue.shade200, blurRadius: 12),
+                        BoxShadow(
+                          color: const Color(0xFF2D8C7C).withValues(alpha: .25),
+                          blurRadius: 12,
+                          offset: const Offset(0, 5),
+                        ),
                       ],
                     ),
                     child: const Icon(
@@ -94,15 +100,29 @@ class _QuickEventSectionState extends State<QuickEventSection> {
                         vertical: 8,
                       ),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(30),
-                        color: Colors.blue.shade50,
-                      ),
-                      child: Text(
-                        "View All",
-                        style: TextStyle(
-                          color: Colors.blue.shade700,
-                          fontWeight: FontWeight.w700,
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFFEAF8F5), Color(0xFFD8F3EC)],
                         ),
+                        borderRadius: BorderRadius.circular(30),
+                        border: Border.all(color: const Color(0xFFBFE8DF)),
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            "View All",
+                            style: TextStyle(
+                              color: Color(0xFF2D8C7C),
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          SizedBox(width: 3),
+                          Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            size: 13,
+                            color: Color(0xFF2D8C7C),
+                          ),
+                        ],
                       ),
                     ),
                   ),

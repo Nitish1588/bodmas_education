@@ -32,44 +32,44 @@ class ServicesScreen extends StatelessWidget {
   final List<ServiceModel> services = [
     ServiceModel(
       title: "Mentorship",
-      icon: Icons.people,
-      color: Colors.blue,
+      icon: Icons.people_rounded,
+      color: const Color(0xFF2D8C7C), // Teal Green
       screen: const MentorshipScreen(),
     ),
     ServiceModel(
       title: "Counselling",
-      icon: Icons.psychology,
-      color: Colors.purple,
+      icon: Icons.psychology_rounded,
+      color: const Color(0xFF7C3AED), // Purple
       screen: const CounsellingGuidanceScreen(),
     ),
     ServiceModel(
       title: "Meeting",
-      icon: Icons.person,
-      color: Colors.orange,
+      icon: Icons.person_rounded,
+      color: const Color(0xFFF59E0B), // Amber
       screen: const MeetingScreen(),
     ),
     ServiceModel(
       title: "Mock Test",
-      icon: Icons.smart_toy,
-      color: Colors.green,
+      icon: Icons.quiz_rounded,
+      color: const Color(0xFF10B981), // Emerald
       url: "https://mocktest.bodmaseducation.com/",
     ),
     ServiceModel(
       title: "Notification",
-      icon: Icons.notifications,
-      color: Colors.red,
+      icon: Icons.notifications_active_rounded,
+      color: const Color(0xFFEF4444), // Red
       screen: const NotificationScreen(),
     ),
     ServiceModel(
       title: "Loan",
-      icon: Icons.account_balance,
-      color: Colors.teal,
+      icon: Icons.account_balance_wallet_rounded,
+      color: const Color(0xFF0EA5E9), // Sky Blue
       screen: const EducationLoanScreen(),
     ),
     ServiceModel(
       title: "Cutoff",
-      icon: Icons.bar_chart,
-      color: Colors.indigo,
+      icon: Icons.bar_chart_rounded,
+      color: const Color(0xFF6366F1), // Indigo
       screen: const CutOffScreen(),
     ),
   ];
@@ -78,7 +78,7 @@ class ServicesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
 
-      backgroundColor: const Color(0xFFFBFDFF),
+      backgroundColor: const Color(0xFFF8FAF9),
       /// APPBAR
       appBar: AppBar(
         title: const Text(

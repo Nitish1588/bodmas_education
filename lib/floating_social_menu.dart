@@ -117,7 +117,7 @@ class _FloatingSocialMenuState extends State<FloatingSocialMenu>
                 duration: const Duration(milliseconds: 300),
                 child: const Icon(
                   Icons.keyboard_arrow_up_rounded,
-                  color: Color(0xFF2563EB),
+                  color: Color(0xFF0F6B5A),
                   size: 26,
                 ),
               ),

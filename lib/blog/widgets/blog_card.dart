@@ -5,7 +5,9 @@ import '../blog_webview_screen.dart';
 
 class BlogCard extends StatelessWidget {
   final Map blog;
+
   const BlogCard({super.key, required this.blog});
+
   @override
   Widget build(BuildContext context) {
     String date = "";
@@ -18,7 +20,7 @@ class BlogCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: const Color(0xFFD6E8E3)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -27,13 +29,12 @@ class BlogCard extends StatelessWidget {
           ),
         ],
       ),
-
       child: Padding(
         padding: const EdgeInsets.all(5),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            /// 🔥 BLOG IMAGE
+            /// BLOG IMAGE
             ClipRRect(
               borderRadius: BorderRadius.circular(6),
               child: Image.network(
@@ -46,7 +47,7 @@ class BlogCard extends StatelessWidget {
 
             const SizedBox(height: 8),
 
-            /// 🔥 TITLE
+            /// TITLE
             Text(
               blog["title"] ?? "",
               maxLines: 2,
@@ -61,20 +62,19 @@ class BlogCard extends StatelessWidget {
 
             const SizedBox(height: 4),
 
-            /// 🔥 AUTHOR + DATE
+            /// AUTHOR + DATE
             Row(
               children: [
-                // AUTHOR
                 Container(
                   padding: const EdgeInsets.all(5),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEEF2FF),
+                    color: const Color(0xFFFFF8E1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Icon(
                     Icons.person_outline_rounded,
                     size: 10,
-                    color: Color(0xFF2563EB),
+                    color: Color(0xFFD4A017),
                   ),
                 ),
 
@@ -88,33 +88,35 @@ class BlogCard extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
-                      color: Color(0xFF64748B),
+                      color: Color(0xFF6B7280),
                     ),
                   ),
                 ),
 
                 const SizedBox(width: 5),
 
-                // DATE
+                /// DATE ICON
                 Container(
                   padding: const EdgeInsets.all(5),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEEF2FF),
+                    color: const Color(0xFFFFF8E1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Icon(
                     Icons.calendar_today_rounded,
                     size: 10,
-                    color: Color(0xFF2563EB),
+                    color: Color(0xFFD4A017),
                   ),
                 ),
+
                 const SizedBox(width: 4),
+
                 Text(
                   date,
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
-                    color: Color(0xFF94A3B8),
+                    color: Color(0xFF9CA3AF),
                   ),
                 ),
               ],
@@ -122,14 +124,14 @@ class BlogCard extends StatelessWidget {
 
             const Spacer(),
 
-            /// 🔥 READ MORE BUTTON
+            /// READ MORE BUTTON
             SizedBox(
               width: double.infinity,
               height: 40,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   elevation: 0,
-                  backgroundColor: const Color(0xFF2563EB),
+                  backgroundColor: const Color(0xFF0B6E5D),
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
@@ -137,7 +139,9 @@ class BlogCard extends StatelessWidget {
                 ),
                 onPressed: () {
                   final slug = blog["slug"];
-                  final url = "https://bodmaseducation.com/blog_details/$slug";
+                  final url =
+                      "https://bodmaseducation.com/blog_details/$slug";
+
                   Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -148,7 +152,6 @@ class BlogCard extends StatelessWidget {
                     ),
                   );
                 },
-
                 child: const Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

@@ -9,7 +9,7 @@ class MeetingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFBFDFF),
+      backgroundColor: const Color(0xFFF8FAF9),
       appBar: AppBar(
         title: const Text("Meeting"),
         actions: [
@@ -58,7 +58,7 @@ class MeetingScreen extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF3B82F6),
+                      color: Color(0xFF2D8C7C),
                     ),
                   ),
 
@@ -124,7 +124,7 @@ class MeetingScreen extends StatelessWidget {
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   elevation: 0,
-                  backgroundColor: const Color(0xFF2563EB),
+                  backgroundColor: const Color(0xFF2D8C7C),
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20),
@@ -163,7 +163,7 @@ class MeetingScreen extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF3B82F6),
+                  color: Color(0xFF2D8C7C),
                 ),
               ),
 
@@ -215,7 +215,7 @@ class MeetingScreen extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14,
                   fontStyle: FontStyle.italic,
-                  color: Color(0xFF3B82F6),
+                  color: Color(0xFF2D8C7C),
                 ),
               ),
             ],
@@ -255,8 +255,8 @@ class MeetingScreen extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
                   colors: [
-                    Color(0xFF3B82F6),
-                    Color(0xFF6366F1),
+                    Color(0xFF63C5B5),
+                    Color(0xFF2D8C7C),
                   ],
                 ),
                 borderRadius: BorderRadius.circular(16),
@@ -301,7 +301,7 @@ class _BenefitCard extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: 25, color: Color(0xFF3B82F6)),
+          Icon(icon, size: 25, color: Color(0xFF2D8C7C)),
           const SizedBox(height: 10),
           Text(
             title,
@@ -334,7 +334,7 @@ class _SmallCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Icon(icon, color: Color(0xFF3B82F6)),
+          Icon(icon, color: Color(0xFF2D8C7C)),
           const SizedBox(height: 8),
           Text(title, style: const TextStyle(fontSize:11,fontWeight: FontWeight.bold)),
         ],
@@ -353,7 +353,7 @@ Widget _card(String title, String desc) {
       color: Colors.grey.shade100,
       borderRadius: BorderRadius.circular(10),
       border: Border(
-        left: BorderSide(color: Color(0xFF3B82F6), width: 3),
+        left: BorderSide(color: Color(0xFF2D8C7C), width: 3),
       ),
     ),
     child: Column(
@@ -363,7 +363,7 @@ Widget _card(String title, String desc) {
           title,
           style: TextStyle(
             fontWeight: FontWeight.bold,
-            color: Color(0xFF3B82F6),
+            color: Color(0xFF2D8C7C),
           ),
         ),
         SizedBox(height: 3),

@@ -80,7 +80,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFBFDFF),
+      backgroundColor: const Color(0xFFF8FAF9),
       appBar: AppBar(
         title: const Text("Notifications"),
         automaticallyImplyLeading: ModalRoute.of(context)?.canPop ?? false,
@@ -149,6 +149,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
               // 🔽 LIST
               Expanded(
                 child: RefreshIndicator(
+                  color: const Color(0xFF0B6E5D),
                   onRefresh: refreshNotifications,
                   child: ListView.builder(
                     itemCount: filteredData.length,

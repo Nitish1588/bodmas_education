@@ -25,7 +25,7 @@ class _EventScreenState extends State<EventScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text("Events")),
-      backgroundColor: const Color(0xFFFBFDFF),
+      backgroundColor: const Color(0xFFF8FAF9),
 
       body: FutureBuilder<List<dynamic>>(
         future: futureEvents,
