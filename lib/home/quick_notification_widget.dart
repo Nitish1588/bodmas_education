@@ -28,6 +28,7 @@ class _QuickNotificationSectionState extends State<QuickNotificationSection> {
   bool isLoading = true;
   bool hasError = false;
   String errorMessage = "";
+
   @override
   void initState() {
     super.initState();
@@ -35,12 +36,37 @@ class _QuickNotificationSectionState extends State<QuickNotificationSection> {
     fetchNotifications();
 
     _scrollController.addListener(() {
-      /// user manually scroll
       if (_scrollController.position.isScrollingNotifier.value) {
         pauseAutoScroll();
       }
     });
   }
+
+  // ============================================================
+  // CHECK WHETHER NOTIFICATION WAS PUBLISHED TODAY
+  // ============================================================
+
+  bool isTodayNotification(dynamic createdAt) {
+    if (createdAt == null) {
+      return false;
+    }
+
+    try {
+      final date = DateTime.parse(createdAt.toString()).toLocal();
+      final now = DateTime.now();
+
+      return date.year == now.year &&
+          date.month == now.month &&
+          date.day == now.day;
+    } catch (e) {
+      debugPrint("Date parse error: $e");
+      return false;
+    }
+  }
+
+  // ============================================================
+  // PDF DOWNLOAD
+  // ============================================================
 
   Future<void> downloadAndOpenPDF(String url) async {
     try {
@@ -55,6 +81,10 @@ class _QuickNotificationSectionState extends State<QuickNotificationSection> {
       debugPrint("PDF Error: $e");
     }
   }
+
+  // ============================================================
+  // FETCH NOTIFICATIONS
+  // ============================================================
 
   Future<void> fetchNotifications() async {
     try {
@@ -81,6 +111,8 @@ class _QuickNotificationSectionState extends State<QuickNotificationSection> {
         startAutoScroll();
       }
     } catch (e) {
+      debugPrint("Notification Error: $e");
+
       if (mounted) {
         setState(() {
           isLoading = false;
@@ -91,7 +123,10 @@ class _QuickNotificationSectionState extends State<QuickNotificationSection> {
     }
   }
 
-  /// AUTO SCROLL
+  // ============================================================
+  // AUTO SCROLL
+  // ============================================================
+
   void startAutoScroll() {
     autoScrollTimer?.cancel();
 
@@ -100,9 +135,9 @@ class _QuickNotificationSectionState extends State<QuickNotificationSection> {
 
       if (isUserScrolling) return;
 
-      double current = _scrollController.offset;
+      final double current = _scrollController.offset;
 
-      double max = _scrollController.position.maxScrollExtent;
+      final double max = _scrollController.position.maxScrollExtent;
 
       double next = current + 70;
 
@@ -118,7 +153,10 @@ class _QuickNotificationSectionState extends State<QuickNotificationSection> {
     });
   }
 
-  /// USER SCROLL HANDLE
+  // ============================================================
+  // USER SCROLL HANDLE
+  // ============================================================
+
   void pauseAutoScroll() {
     isUserScrolling = true;
 
@@ -131,8 +169,196 @@ class _QuickNotificationSectionState extends State<QuickNotificationSection> {
   void dispose() {
     autoScrollTimer?.cancel();
     _scrollController.dispose();
+
     super.dispose();
   }
+
+  // ============================================================
+  // TODAY TIMELINE DOT
+  // ============================================================
+
+  Widget buildTimelineDot(bool isToday) {
+    if (isToday) {
+      return Container(
+        width: 22,
+        height: 22,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: const Color(0xFF2D8C7C).withValues(alpha: .12),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF2D8C7C).withValues(alpha: .35),
+              blurRadius: 10,
+              spreadRadius: 2,
+            ),
+          ],
+        ),
+        child: Center(
+          child: Container(
+            width: 12,
+            height: 12,
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFF63C5B5), Color(0xFF2D8C7C)],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      width: 12,
+      height: 12,
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+        color: Color(0xFF2D8C7C),
+      ),
+    );
+  }
+
+  // ============================================================
+  // NEW BADGE
+  // ============================================================
+
+  Widget buildNewBadge() {
+    return Container(
+      margin: const EdgeInsets.only(top: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+      decoration: BoxDecoration(
+        color: const Color(0xFF2D8C7C),
+        borderRadius: BorderRadius.circular(8),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF2D8C7C).withValues(alpha: .25),
+            blurRadius: 5,
+          ),
+        ],
+      ),
+      child: const Text(
+        "NEW",
+        style: TextStyle(
+          color: Colors.white,
+          fontSize: 6,
+          fontWeight: FontWeight.w700,
+          letterSpacing: .4,
+        ),
+      ),
+    );
+  }
+
+  // ============================================================
+  // NOTIFICATION CARD
+  // ============================================================
+
+  Widget buildNotificationCard(dynamic item, bool isToday) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(15),
+
+        // TODAY = slightly stronger highlight
+        gradient: isToday
+            ? const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color(0xFFF0FBF8),
+                  Color(0xFFE1F5F0),
+                  Color(0xFFD8F3EC),
+                ],
+              )
+            : const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Colors.white, Color(0xFFF7FCFB), Color(0xFFEAF8F5)],
+              ),
+
+        border: Border.all(
+          color: isToday ? const Color(0xFF9DDACD) : const Color(0xFFD7EEE8),
+          width: isToday ? 1.2 : 1,
+        ),
+
+        boxShadow: [
+          BoxShadow(
+            color: const Color(
+              0xFF2D8C7C,
+            ).withValues(alpha: isToday ? .14 : .08),
+            blurRadius: isToday ? 14 : 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              item["title"] ?? "",
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                height: 1.4,
+                color: Color(0xFF1E293B),
+              ),
+            ),
+          ),
+
+          const SizedBox(width: 10),
+
+          if (item["file"] != null && item["file"].toString().isNotEmpty)
+            InkWell(
+              onTap: () {
+                final pdfUrl =
+                    "https://bodmaseducation.com/storage/notices/${item['file']}";
+
+                downloadAndOpenPDF(pdfUrl);
+              },
+              borderRadius: BorderRadius.circular(25),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF63C5B5), Color(0xFF2D8C7C)],
+                  ),
+                  borderRadius: BorderRadius.circular(25),
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.picture_as_pdf_rounded,
+                      color: Colors.white,
+                      size: 15,
+                    ),
+                    SizedBox(width: 5),
+                    Text(
+                      "View",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  // ============================================================
+  // BUILD
+  // ============================================================
 
   @override
   Widget build(BuildContext context) {
@@ -157,18 +383,24 @@ class _QuickNotificationSectionState extends State<QuickNotificationSection> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const Icon(Icons.wifi_off_rounded, size: 42, color: Colors.grey),
+
               const SizedBox(height: 10),
+
               const Text(
                 "You're offline",
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
               ),
+
               const SizedBox(height: 5),
+
               Text(
                 errorMessage,
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 12, color: Colors.grey),
               ),
+
               const SizedBox(height: 15),
+
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF2D8C7C),
@@ -195,7 +427,9 @@ class _QuickNotificationSectionState extends State<QuickNotificationSection> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          /// HEADER
+          // ======================================================
+          // HEADER
+          // ======================================================
           Row(
             children: [
               Container(
@@ -211,7 +445,7 @@ class _QuickNotificationSectionState extends State<QuickNotificationSection> {
                     BoxShadow(
                       color: const Color(0xFF2D8C7C).withValues(alpha: .25),
                       blurRadius: 12,
-                      offset: Offset(0, 5),
+                      offset: const Offset(0, 5),
                     ),
                   ],
                 ),
@@ -236,7 +470,9 @@ class _QuickNotificationSectionState extends State<QuickNotificationSection> {
                         color: Color(0xFF1E293B),
                       ),
                     ),
+
                     SizedBox(height: 2),
+
                     Text(
                       "Latest announcements & updates",
                       style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
@@ -270,7 +506,9 @@ class _QuickNotificationSectionState extends State<QuickNotificationSection> {
                           fontWeight: FontWeight.w700,
                         ),
                       ),
+
                       SizedBox(width: 3),
+
                       Icon(
                         Icons.arrow_forward_ios_rounded,
                         size: 13,
@@ -285,7 +523,9 @@ class _QuickNotificationSectionState extends State<QuickNotificationSection> {
 
           const SizedBox(height: 15),
 
-          /// LIST
+          // ======================================================
+          // NOTIFICATION LIST
+          // ======================================================
           SizedBox(
             height: 165,
             child: NotificationListener<UserScrollNotification>(
@@ -293,6 +533,7 @@ class _QuickNotificationSectionState extends State<QuickNotificationSection> {
                 if (notification.direction != ScrollDirection.idle) {
                   pauseAutoScroll();
                 }
+
                 return true;
               },
               child: ListView.builder(
@@ -302,130 +543,46 @@ class _QuickNotificationSectionState extends State<QuickNotificationSection> {
                 itemBuilder: (context, index) {
                   final item = notifications[index];
 
+                  final bool isToday = isTodayNotification(item["created_at"]);
+
                   return Padding(
-                    padding: const EdgeInsets.only(bottom: 0),
+                    padding: const EdgeInsets.only(bottom: 4),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        /// Timeline
-                        Column(
-                          children: [
-                            Container(
-                              width: 12,
-                              height: 12,
-                              decoration: const BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Color(0xFF2D8C7C),
+                        // ==================================================
+                        // TIMELINE
+                        // ==================================================
+                        SizedBox(
+                          width: 35,
+                          child: Column(
+                            children: [
+                              // TODAY = BIG GLOWING DOT
+                              buildTimelineDot(isToday),
+
+                              // NEW BADGE
+                              if (isToday) buildNewBadge(),
+
+                              const SizedBox(height: 3),
+
+                              // TIMELINE LINE
+                              Container(
+                                width: isToday ? 2 : 1.5,
+                                height: isToday ? 50 : 58,
+                                color: isToday
+                                    ? const Color(0xFFB4E3DA)
+                                    : const Color(0xFFD6ECE7),
                               ),
-                            ),
-                            Container(
-                              width: 1.5,
-                              height: 58,
-                              color: const Color(0xFFD6ECE7),
-                            ),
-                          ],
-                        ),
-
-                        const SizedBox(width: 14),
-
-                        /// Notification Card
-                        Expanded(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 15,
-                              vertical: 13,
-                            ),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(15),
-                              gradient: const LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [
-                                  Colors.white,
-                                  Color(0xFFF7FCFB),
-                                  Color(0xFFEAF8F5),
-                                ],
-                              ),
-                              border: Border.all(
-                                color: const Color(0xFFD7EEE8),
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(
-                                    0xFF2D8C7C,
-                                  ).withValues(alpha: .08),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    item["title"] ?? "",
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w700,
-                                      height: 1.4,
-                                      color: Color(0xFF1E293B),
-                                    ),
-                                  ),
-                                ),
-
-                                const SizedBox(width: 10),
-
-                                if (item["file"] != null &&
-                                    item["file"].toString().isNotEmpty)
-                                  InkWell(
-                                    onTap: () {
-                                      final pdfUrl =
-                                          "https://bodmaseducation.com/storage/notices/${item['file']}";
-
-                                      downloadAndOpenPDF(pdfUrl);
-                                    },
-                                    borderRadius: BorderRadius.circular(25),
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                        vertical: 6,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        gradient: const LinearGradient(
-                                          colors: [
-                                            Color(0xFF63C5B5),
-                                            Color(0xFF2D8C7C),
-                                          ],
-                                        ),
-                                        borderRadius: BorderRadius.circular(25),
-                                      ),
-                                      child: const Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Icon(
-                                            Icons.picture_as_pdf_rounded,
-                                            color: Colors.white,
-                                            size: 15,
-                                          ),
-                                          SizedBox(width: 5),
-                                          Text(
-                                            "View",
-                                            style: TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
+                            ],
                           ),
                         ),
+
+                        const SizedBox(width: 4),
+
+                        // ==================================================
+                        // NOTIFICATION CARD
+                        // ==================================================
+                        Expanded(child: buildNotificationCard(item, isToday)),
                       ],
                     ),
                   );

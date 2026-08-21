@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:bodmas_education/event/event_screen.dart';
 import 'package:bodmas_education/home/carousel/premium_carousel_widget.dart';
 import 'package:bodmas_education/home/quick_blog_section.dart';
@@ -10,6 +11,7 @@ import '../starts/services/update_service.dart';
 import 'carousel/carousel_model.dart';
 import 'carousel/carousel_service.dart';
 import 'package:upgrader/upgrader.dart';
+import 'mentor_card.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -51,12 +53,7 @@ class _HomeScreenState extends State<HomeScreen> {
         //appBar: AppBar(title: const Text("Home")),
         appBar: AppBar(
           title: Row(
-            children: [
-              Image.asset(
-                'assets/images/logo.webp',
-                height: 40,
-              ),
-            ],
+            children: [Image.asset('assets/images/logo.webp', height: 40)],
           ),
           actions: [
             IconButton(
@@ -72,12 +69,11 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         ),
-      
+
         body: SingleChildScrollView(
-      
           child: Padding(
             padding: const EdgeInsets.all(1),
-      
+
             child: Column(
               children: [
                 isLoading
@@ -86,9 +82,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: Center(child: CircularProgressIndicator()),
                       )
                     : PremiumCarouselWidget(data: banners),
-      
+
                 const SizedBox(height: 20),
-      
+
                 QuickNotificationSection(
                   onViewAll: () {
                     /// Navigate Notification Screen
@@ -100,9 +96,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     );
                   },
                 ),
-      
-                const SizedBox(height: 30),
-      
+
+                const SizedBox(height: 20),
+
                 QuickBlogSection(
                   onViewAll: () {
                     Navigator.pushReplacement(
@@ -113,8 +109,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     );
                   },
                 ),
-      
-                const SizedBox(height: 30),
+
+                const SizedBox(height: 20),
+
+                const MentorCard(),
+
+                const SizedBox(height: 20),
                 QuickEventSection(
                   onViewAll: () {
                     Navigator.push(

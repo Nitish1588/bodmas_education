@@ -26,6 +26,16 @@ class NotificationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final createdAt = DateTime.tryParse(data['created_at'] ?? '');
+
+    final now = DateTime.now();
+
+    final bool isToday =
+        createdAt != null &&
+            createdAt.year == now.year &&
+            createdAt.month == now.month &&
+            createdAt.day == now.day;
+
     return Container(
       margin: const EdgeInsets.symmetric(
         horizontal: 14,
@@ -55,7 +65,16 @@ class NotificationCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
+              if (isToday)
+                Container(
+                  width: 10,
+                  height: 10,
+                  margin: const EdgeInsets.only(right: 8),
+                  decoration: const BoxDecoration(
+                    color: Colors.red,
+                    shape: BoxShape.circle,
+                  ),
+                ),
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 10,
@@ -129,6 +148,34 @@ class NotificationCard extends StatelessWidget {
           ),
 
           const SizedBox(height: 6),
+          // Row(
+          //   crossAxisAlignment: CrossAxisAlignment.center,
+          //   children: [
+          //
+          //     if (isToday)
+          //       Container(
+          //         width: 10,
+          //         height: 10,
+          //         margin: const EdgeInsets.only(right: 8),
+          //         decoration: const BoxDecoration(
+          //           color: Colors.red,
+          //           shape: BoxShape.circle,
+          //         ),
+          //       ),
+          //
+          //     Expanded(
+          //       child: Text(
+          //         data['title'] ?? "",
+          //         style: const TextStyle(
+          //           fontSize: 16,
+          //           fontWeight: FontWeight.w700,
+          //           color: Color(0xFF0F172A),
+          //           height: 1.3,
+          //         ),
+          //       ),
+          //     ),
+          //   ],
+          // ),
 
           // ✅ TITLE
           Text(

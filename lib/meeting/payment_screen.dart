@@ -76,10 +76,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
       "amount": widget.amount,
       "order_id": widget.orderId,
       "currency": "INR",
-      "prefill": {
-        "contact": widget.phone,
-        "email": widget.email,
-      }
+      "prefill": {"contact": widget.phone, "email": widget.email},
     };
 
     debugPrint("ORDER ID (AAA): ${widget.orderId}");
@@ -100,13 +97,13 @@ class _PaymentScreenState extends State<PaymentScreen> {
     final orderId = response.orderId; // 👈 IMPORTANT (backend wala use karo)
     final signature = response.signature;
 
-// DEBUG
+    // DEBUG
     debugPrint("PAYMENT ID: $paymentId");
     debugPrint("ORDER ID (BACKEND): $orderId");
     debugPrint("SIGNATURE: $signature");
     debugPrint(response.toString());
 
-// ❌ agar signature null hai to stop
+    // ❌ agar signature null hai to stop
     if (signature == null) {
       debugPrint("❌ ERROR: Signature null → payment invalid");
       return;
@@ -142,6 +139,10 @@ class _PaymentScreenState extends State<PaymentScreen> {
     debugPrint(jsonEncode(body));
 
     try {
+      final url = Uri.parse("${Env.baseUrl}/payment/verify");
+
+      print("🔗 VERIFY API URL: $url");
+      print("📦 VERIFY API BODY: $body");
       final res = await http.post(
         Uri.parse("${Env.baseUrl}/payment/verify"),
         headers: {"Content-Type": "application/json"},
@@ -165,25 +166,29 @@ class _PaymentScreenState extends State<PaymentScreen> {
       if (data['status'] == true) {
         debugPrint("✅ PAYMENT VERIFIED SUCCESS");
 
-        AppSnackBar.show(context, message: "Payment Successful",type: SnackBarType.success);
+        AppSnackBar.show(
+          context,
+          message: "Payment Successful",
+          type: SnackBarType.success,
+        );
 
-        Navigator.push(context,
-        MaterialPageRoute(
-          builder: (_) => ProfileScreen(),
-        ),
-    );
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => ProfileScreen()),
+        );
         Navigator.popUntil(context, (route) => route.isFirst);
-
       } else {
-
         debugPrint("❌ VERIFY FAILED: ${data['message']}");
 
-        AppSnackBar.show(context, message: data['message'] ?? "Verify failed",type: SnackBarType.error);
+        AppSnackBar.show(
+          context,
+          message: data['message'] ?? "Verify failed",
+          type: SnackBarType.error,
+        );
 
         //ScaffoldMessenger.of(context).showSnackBar(
-       //   SnackBar(content: Text(data['message'] ?? "Verify failed")),
-       // );
-
+        //   SnackBar(content: Text(data['message'] ?? "Verify failed")),
+        // );
       }
     } catch (e) {
       debugPrint("❌ VERIFY EXCEPTION: $e");
@@ -198,12 +203,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
     try {
       final res = await http.post(
-        Uri.parse(
-            "${Env.baseUrl}/payment/failure"),
+        Uri.parse("${Env.baseUrl}/payment/failure"),
         headers: {"Content-Type": "application/json"},
-        body: jsonEncode({
-          "booking_id": widget.bookingId,
-        }),
+        body: jsonEncode({"booking_id": widget.bookingId}),
       );
 
       debugPrint("Failure API Status: ${res.statusCode}");
@@ -212,8 +214,11 @@ class _PaymentScreenState extends State<PaymentScreen> {
       debugPrint("❌ FAILURE API ERROR: $e");
     }
 
-    AppSnackBar.show(context, message: "Payment Failed",type: SnackBarType.error);
-
+    AppSnackBar.show(
+      context,
+      message: "Payment Failed",
+      type: SnackBarType.error,
+    );
 
     Navigator.pop(context);
   }
@@ -231,10 +236,6 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(
-        child: CircularProgressIndicator(),
-      ),
-    );
+    return const Scaffold(body: Center(child: CircularProgressIndicator()));
   }
 }

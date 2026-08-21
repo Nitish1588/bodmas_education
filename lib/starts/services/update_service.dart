@@ -117,7 +117,6 @@ class UpdateDialog extends StatelessWidget {
               ),
             ),
 
-
             const SizedBox(height: 15),
 
             SizedBox(

@@ -107,103 +107,103 @@ class CounsellingPackageCard extends StatelessWidget {
                 const SizedBox(height: 15),
 
                 /// PRICE CARD
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    gradient: const LinearGradient(
-                      colors: [
-                        Color(0xFFF6FBFA),
-                        Color(0xFFEAF8F5),
-                      ],
-                    ),
-                    border: Border.all(
-                      color: const Color(0xFFCDEFE7),
-                    ),
-                  ),
-                  child: Column(
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              price,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: priceSize,
-                                fontWeight: FontWeight.w800,
-                                color: const Color(0xFF111827),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Flexible(
-                            child: Text(
-                              "+ GST $gst",
-                              textAlign: TextAlign.end,
-                              style: TextStyle(
-                                color: Colors.grey.shade700,
-                                fontSize: width * .034,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      const SizedBox(height: 12),
-
-                      Container(
-                        height: 1,
-                        color: const Color(0xFF2D8C7C).withValues(alpha: .10),
-                      ),
-
-                      const SizedBox(height: 12),
-
-                      /// TOTAL BOX
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 12,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                "Total Amount",
-                                style: TextStyle(
-                                  color: Colors.grey.shade700,
-                                  fontSize: width * .037,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                            Flexible(
-                              child: Text(
-                                total,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: const Color(0xFF2D8C7C),
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: width * .055,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 15),
+                // Container(
+                //   width: double.infinity,
+                //   padding: const EdgeInsets.all(12),
+                //   decoration: BoxDecoration(
+                //     borderRadius: BorderRadius.circular(12),
+                //     gradient: const LinearGradient(
+                //       colors: [
+                //         Color(0xFFF6FBFA),
+                //         Color(0xFFEAF8F5),
+                //       ],
+                //     ),
+                //     border: Border.all(
+                //       color: const Color(0xFFCDEFE7),
+                //     ),
+                //   ),
+                //   child: Column(
+                //     children: [
+                //       Row(
+                //         crossAxisAlignment: CrossAxisAlignment.center,
+                //         children: [
+                //           Expanded(
+                //             child: Text(
+                //               price,
+                //               overflow: TextOverflow.ellipsis,
+                //               style: TextStyle(
+                //                 fontSize: priceSize,
+                //                 fontWeight: FontWeight.w800,
+                //                 color: const Color(0xFF111827),
+                //               ),
+                //             ),
+                //           ),
+                //           const SizedBox(width: 10),
+                //           Flexible(
+                //             child: Text(
+                //               "+ GST $gst",
+                //               textAlign: TextAlign.end,
+                //               style: TextStyle(
+                //                 color: Colors.grey.shade700,
+                //                 fontSize: width * .034,
+                //                 fontWeight: FontWeight.w500,
+                //               ),
+                //             ),
+                //           ),
+                //         ],
+                //       ),
+                //
+                //       const SizedBox(height: 12),
+                //
+                //       Container(
+                //         height: 1,
+                //         color: const Color(0xFF2D8C7C).withValues(alpha: .10),
+                //       ),
+                //
+                //       const SizedBox(height: 12),
+                //
+                //       /// TOTAL BOX
+                //       Container(
+                //         width: double.infinity,
+                //         padding: const EdgeInsets.symmetric(
+                //           horizontal: 12,
+                //           vertical: 12,
+                //         ),
+                //         decoration: BoxDecoration(
+                //           color: Colors.white,
+                //           borderRadius: BorderRadius.circular(10),
+                //         ),
+                //         child: Row(
+                //           children: [
+                //             Expanded(
+                //               child: Text(
+                //                 "Total Amount",
+                //                 style: TextStyle(
+                //                   color: Colors.grey.shade700,
+                //                   fontSize: width * .037,
+                //                   fontWeight: FontWeight.w600,
+                //                 ),
+                //               ),
+                //             ),
+                //             Flexible(
+                //               child: Text(
+                //                 total,
+                //                 overflow: TextOverflow.ellipsis,
+                //                 style: TextStyle(
+                //                   color: const Color(0xFF2D8C7C),
+                //                   fontWeight: FontWeight.w800,
+                //                   fontSize: width * .055,
+                //                 ),
+                //               ),
+                //             ),
+                //           ],
+                //         ),
+                //       ),
+                //     ],
+                //   ),
+                // ),
+                //
+                // const SizedBox(height: 15),
 
                 /// BUTTON
                 InkWell(

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "483423144197",
+    "project_id": "bodmas-education-notification",
+    "storage_bucket": "bodmas-education-notification.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:483423144197:android:41ea8fd105d48fcdb7cf6c",
+        "android_client_info": {
+          "package_name": "com.bodmaseducation"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBIIg7KkqUk-MVwA9IO5HkzUIDcGneuKq4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

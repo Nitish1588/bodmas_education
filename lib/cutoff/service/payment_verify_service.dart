@@ -24,7 +24,9 @@ class PaymentVerifyService {
       },
 
       body: jsonEncode({
+
         "purchase_id": purchaseId,
+        "module": "paid_cutoff",
         "razorpay_order_id": razorpayOrderId,
         "razorpay_payment_id": razorpayPaymentId,
         "razorpay_signature": razorpaySignature,

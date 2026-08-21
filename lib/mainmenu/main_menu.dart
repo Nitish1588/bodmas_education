@@ -25,6 +25,7 @@ class _MainMenuState extends State<MainMenu> {
   void initState() {
     super.initState();
     selectedIndex = widget.initialIndex;
+
   }
 
   final List<Widget> screens = [
@@ -105,7 +106,6 @@ class CustomNavBar extends StatelessWidget {
     required this.items,
     required this.onTap,
   });
-
 
   @override
   Widget build(BuildContext context) {

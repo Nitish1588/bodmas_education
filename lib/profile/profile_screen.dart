@@ -7,6 +7,7 @@ import '../login/login_screen.dart';
 import '../login/services/auth_service.dart';
 import '../login/services/session.dart';
 import '../notification-service.dart';
+import '../notification/local_notification_service.dart';
 import '../notification/notification_screen.dart';
 import '../widgets/app_snackbar.dart';
 import 'booking/booked_model.dart';
@@ -945,7 +946,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               const SizedBox(height: 16),
 
-             // const SizedBox(height: 15),
+              // const SizedBox(height: 15),
 
               /// Help & Privacy
               Card(
@@ -970,10 +971,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           builder: (context) {
                             return SafeArea(
                               child: Material(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.vertical(
-                                    top: Radius.circular(24),
-                                  ),
+                                color: Colors.white,
+                                borderRadius: BorderRadius.vertical(
+                                  top: Radius.circular(24),
+                                ),
 
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
@@ -1014,20 +1015,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                       title: const Text(
                                         "Technical Issue",
                                         style: TextStyle(
-                                            fontWeight: FontWeight.w600),
+                                          fontWeight: FontWeight.w600,
+                                        ),
                                       ),
                                       subtitle: const Text(
                                         "App, Login, Payment, Bug etc.",
                                       ),
                                       trailing: const Icon(
-                                          Icons.arrow_forward_ios, size: 16),
+                                        Icons.arrow_forward_ios,
+                                        size: 16,
+                                      ),
                                       onTap: () async {
                                         Navigator.pop(context);
 
                                         final Uri url = Uri.parse(
-                                          "https://wa.me/919205328795?text=${Uri
-                                              .encodeComponent(
-                                              "Hi, I need help regarding a technical issue.")}",
+                                          "https://wa.me/919205328795?text=${Uri.encodeComponent("Hi, I need help regarding a technical issue.")}",
                                         );
 
                                         await launchUrl(
@@ -1051,20 +1053,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                       title: const Text(
                                         "Counselling Issue",
                                         style: TextStyle(
-                                            fontWeight: FontWeight.w600),
+                                          fontWeight: FontWeight.w600,
+                                        ),
                                       ),
                                       subtitle: const Text(
                                         "Admission, Courses & Career Guidance",
                                       ),
                                       trailing: const Icon(
-                                          Icons.arrow_forward_ios, size: 16),
+                                        Icons.arrow_forward_ios,
+                                        size: 16,
+                                      ),
                                       onTap: () async {
                                         Navigator.pop(context);
 
                                         final Uri url = Uri.parse(
-                                          "https://wa.me/919311209952?text=${Uri
-                                              .encodeComponent(
-                                              "Hi, I need counselling regarding admission/courses.")}",
+                                          "https://wa.me/919311209952?text=${Uri.encodeComponent("Hi, I need counselling regarding admission/courses.")}",
                                         );
 
                                         await launchUrl(
@@ -1144,23 +1147,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
 
-              //               const SizedBox(height: 20),
-              //               SizedBox(
-              //                 width: double.infinity,
-              //                 child: ElevatedButton(
-              //                   onPressed: () async {
-              //                     await NotificationService.showTestNotification();
-              // await NotificationService.showTestNotificationAfter5Sec();
+              // ElevatedButton(
+              //   onPressed: () async {
+              //     debugPrint('🧪 TEST BUTTON PRESSED');
               //
-              //                   },
-              //                   style: ElevatedButton.styleFrom(
-              //                     foregroundColor: Colors.white,
-              //                     backgroundColor: Colors.red,
-              //                     padding: const EdgeInsets.symmetric(vertical: 14),
-              //                   ),
-              //                   child: const Text("demo check"),
-              //                 ),
-              //               ),
+              //     await LocalNotificationService.show(
+              //       id: DateTime.now().millisecondsSinceEpoch.remainder(
+              //         2147483647,
+              //       ),
+              //       title: 'Bodmas Education Test',
+              //       body: 'Local notification test successful!',
+              //     );
+              //   },
+              //   child: const Text('Test Notification'),
+              // ),
             ],
           ),
         ),
