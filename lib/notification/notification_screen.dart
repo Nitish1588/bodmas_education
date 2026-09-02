@@ -1,7 +1,14 @@
-import 'package:bodmas_education/notification/widgets/notification_card.dart';
-import 'package:bodmas_education/notification/widgets/notification_skeleton.dart';
+import 'package:bodmas_education/notification/state/notification_empty_state.dart';
+import 'package:bodmas_education/notification/state/notification_error_state.dart';
 import 'package:flutter/material.dart';
+import 'filter/notification_filter_bar.dart';
+import 'filter/notification_filter_section.dart';
+import 'filter/notification_filter_sheet.dart';
+import 'model/notification_model.dart';
 import 'notification_service.dart';
+import 'widgets/notification_card.dart';
+import 'widgets/notification_skeleton.dart';
+import 'package:bodmas_education/widgets/app_snackbar.dart';
 
 class NotificationScreen extends StatefulWidget {
   const NotificationScreen({super.key});
@@ -11,156 +18,468 @@ class NotificationScreen extends StatefulWidget {
 }
 
 class _NotificationScreenState extends State<NotificationScreen> {
-  late Future<List<dynamic>> futureData;
+  final ScrollController _scrollController = ScrollController();
 
-  int? selectedStateId;
+  final List<NotificationModel> _notifications = [];
 
-  // ✅ STATES LIST
-  final List<Map<String, dynamic>> states = [
-    {"id": null, "name": "Select All"},
-    {"id": 1, "name": "Andhra Pradesh"},
-    {"id": 2, "name": "Arunachal Pradesh"},
-    {"id": 3, "name": "Assam"},
-    {"id": 4, "name": "Bihar"},
-    {"id": 5, "name": "Chhattisgarh"},
-    {"id": 6, "name": "Goa"},
-    {"id": 7, "name": "Gujarat"},
-    {"id": 8, "name": "Haryana"},
-    {"id": 9, "name": "Himachal Pradesh"},
-    {"id": 10, "name": "Jharkhand"},
-    {"id": 11, "name": "Karnataka"},
-    {"id": 12, "name": "Kerala"},
-    {"id": 13, "name": "Madhya Pradesh"},
-    {"id": 14, "name": "Maharashtra"},
-    {"id": 15, "name": "Manipur"},
-    {"id": 16, "name": "Meghalaya"},
-    {"id": 17, "name": "Mizoram"},
-    {"id": 18, "name": "Nagaland"},
-    {"id": 19, "name": "Odisha"},
-    {"id": 20, "name": "Punjab"},
-    {"id": 21, "name": "Rajasthan"},
-    {"id": 22, "name": "Sikkim"},
-    {"id": 23, "name": "Tamil Nadu"},
-    {"id": 24, "name": "Telangana"},
-    {"id": 25, "name": "Tripura"},
-    {"id": 26, "name": "Uttar Pradesh"},
-    {"id": 27, "name": "Uttarakhand"},
-    {"id": 28, "name": "West Bengal"},
-    {"id": 29, "name": "A & N Islands"},
-    {"id": 30, "name": "Chandigarh"},
-    {"id": 31, "name": "D & N Haveli & D & D"},
-    {"id": 32, "name": "Lakshadweep"},
-    {"id": 33, "name": "Delhi (GGSIPU)"},
-    {"id": 34, "name": "Puducherry"},
-    {"id": 35, "name": "AIQ (MCC)"},
-    {"id": 36, "name": "DEEMED"},
-    {"id": 37, "name": "Jammu & Kashmir"},
-    {"id": 38, "name": "Other"},
-    {"id": 39, "name": "Josaa"},
-    {"id": 40, "name": "Jac Delhi"},
-    {"id": 41, "name": "Jac Chandigarh"},
-    {"id": 42, "name": "Dasa-CSAB"},
-    {"id": 43, "name": "Comed-K"},
-    {"id": 44, "name": "BIT-Sat"},
-    {"id": 45, "name": "JP"},
-  ];
+  // Loading
+  bool _isInitialLoading = true;
+  bool _isLoadingMore = false;
+  bool _hasError = false;
+
+  // Pagination
+  int _currentPage = 1;
+  int _lastPage = 1;
+  int _total = 0;
+
+  // Filter options
+  List<NotificationFilterItem> _states = [];
+  List<NotificationFilterItem> _courses = [];
+  List<NotificationFilterItem> _noticeTypes = [];
+  List<NotificationFilterItem> _rounds = [];
+
+  // Selected filters
+  final Set<int> _selectedStateIds = {};
+  final Set<int> _selectedCourseIds = {};
+  final Set<int> _selectedNoticeTypeIds = {};
+  final Set<int> _selectedRoundIds = {};
+
+  String? get _selectedStateName {
+    if (_selectedStateIds.isEmpty) return null;
+
+    final id = _selectedStateIds.first;
+
+    for (final item in _states) {
+      if (item.id == id) {
+        return item.name;
+      }
+    }
+
+    return null;
+  }
+
+  String? get _selectedCourseName {
+    if (_selectedCourseIds.isEmpty) return null;
+
+    final id = _selectedCourseIds.first;
+
+    for (final item in _courses) {
+      if (item.id == id) {
+        return item.name;
+      }
+    }
+
+    return null;
+  }
+
+  String? get _selectedNoticeTypeName {
+    if (_selectedNoticeTypeIds.isEmpty) {
+      return null;
+    }
+
+    final id = _selectedNoticeTypeIds.first;
+
+    for (final item in _noticeTypes) {
+      if (item.id == id) {
+        return item.name;
+      }
+    }
+
+    return null;
+  }
+
+  String? get _selectedRoundName {
+    if (_selectedRoundIds.isEmpty) return null;
+
+    final id = _selectedRoundIds.first;
+
+    for (final item in _rounds) {
+      if (item.id == id) {
+        return item.name;
+      }
+    }
+
+    return null;
+  }
 
   @override
   void initState() {
     super.initState();
-    futureData = NotificationService.fetchNotifications();
+
+    _scrollController.addListener(_onScroll);
+
+    _loadFirstPage();
   }
 
-  Future<void> refreshNotifications() async {
+  @override
+  void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
+
+    super.dispose();
+  }
+
+  // ============================================================
+  // PAGINATION
+  // ============================================================
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) {
+      return;
+    }
+
+    final position = _scrollController.position;
+
+    const double threshold = 250;
+
+    final bool shouldLoadMore =
+        position.pixels >= position.maxScrollExtent - threshold &&
+        !_isLoadingMore &&
+        !_isInitialLoading &&
+        _currentPage < _lastPage;
+
+    if (shouldLoadMore) {
+      _loadNextPage();
+    }
+  }
+
+  Future<void> _loadFirstPage() async {
+    if (!mounted) return;
+
     setState(() {
-      futureData = NotificationService.fetchNotifications();
+      _isInitialLoading = true;
+      _hasError = false;
+      _currentPage = 1;
+    });
+
+    try {
+      final result = await NotificationService.fetchNotifications(
+        page: 1,
+        stateIds: _selectedStateIds.toList(),
+        courseIds: _selectedCourseIds.toList(),
+        noticeTypeIds: _selectedNoticeTypeIds.toList(),
+        roundIds: _selectedRoundIds.toList(),
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        _notifications
+          ..clear()
+          ..addAll(result.notifications);
+
+        _currentPage = result.pagination.currentPage;
+
+        _lastPage = result.pagination.lastPage;
+
+        _total = result.pagination.total;
+
+        _isInitialLoading = false;
+        _hasError = false;
+      });
+
+      // ==========================================================
+      // FILTER OPTIONS
+      // ==========================================================
+      //
+      // Normal API -> filters available
+      // Filter API -> filters absent
+      //
+      // So only update when filters actually exist.
+      // ==========================================================
+
+      if (result.filters != null) {
+        _updateFilterOptions(result);
+      }
+    } catch (e) {
+      debugPrint("Notification first page error: $e");
+
+      if (!mounted) return;
+
+      setState(() {
+        _isInitialLoading = false;
+        _hasError = true;
+      });
+    }
+  }
+
+  Future<void> _loadNextPage() async {
+    if (_isLoadingMore || _currentPage >= _lastPage) {
+      return;
+    }
+
+    setState(() {
+      _isLoadingMore = true;
+    });
+
+    try {
+      final int nextPage = _currentPage + 1;
+
+      final result = await NotificationService.fetchNotifications(
+        page: nextPage,
+        stateIds: _selectedStateIds.toList(),
+        courseIds: _selectedCourseIds.toList(),
+        noticeTypeIds: _selectedNoticeTypeIds.toList(),
+        roundIds: _selectedRoundIds.toList(),
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        _notifications.addAll(result.notifications);
+
+        _currentPage = result.pagination.currentPage;
+
+        _lastPage = result.pagination.lastPage;
+
+        _total = result.pagination.total;
+
+        _isLoadingMore = false;
+      });
+    } catch (e) {
+      debugPrint("Notification pagination error: $e");
+
+      if (!mounted) return;
+
+      setState(() {
+        _isLoadingMore = false;
+      });
+
+      AppSnackBar.show(
+        context,
+        message: "Unable to load more notices.",
+        type: SnackBarType.error,
+      );
+    }
+  }
+
+  // ============================================================
+  // FILTER OPTIONS
+  // ============================================================
+
+  void _updateFilterOptions(NotificationPage result) {
+    final filters = result.filters;
+
+    if (filters == null) {
+      return;
+    }
+
+    setState(() {
+      _states = filters.states
+          .map((item) => NotificationFilterItem(id: item.id, name: item.name))
+          .toList();
+
+      _courses = filters.courses
+          .map((item) => NotificationFilterItem(id: item.id, name: item.title))
+          .toList();
+
+      _noticeTypes = filters.noticeTypes
+          .map((item) =>
+                NotificationFilterItem(id: item.id, name: item.name.trim()),
+          ).toList();
+
+      _rounds = filters.rounds
+          .map((item) =>
+                NotificationFilterItem(id: item.id, name: item.name.trim()),
+          ).toList();
     });
   }
+
+  // ============================================================
+  // REFRESH
+  // ============================================================
+
+  Future<void> _refresh() async {
+    await _loadFirstPage();
+  }
+
+  // ============================================================
+  // FILTER
+  // ============================================================
+
+  bool get _hasActiveFilters {
+    return _selectedStateIds.isNotEmpty ||
+        _selectedCourseIds.isNotEmpty ||
+        _selectedNoticeTypeIds.isNotEmpty ||
+        _selectedRoundIds.isNotEmpty;
+  }
+
+  void _openFilterSheet() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) {
+        return NotificationFilterSheet(
+          states: _states,
+          courses: _courses,
+          noticeTypes: _noticeTypes,
+          rounds: _rounds,
+          selectedStateIds: Set<int>.from(_selectedStateIds),
+          selectedCourseIds: Set<int>.from(_selectedCourseIds),
+          selectedNoticeTypeIds: Set<int>.from(_selectedNoticeTypeIds),
+          selectedRoundIds: Set<int>.from(_selectedRoundIds),
+          onApply: _onFiltersApplied,
+        );
+      },
+    );
+  }
+
+  Future<void> _onFiltersApplied({
+    required Set<int> stateIds,
+    required Set<int> courseIds,
+    required Set<int> noticeTypeIds,
+    required Set<int> roundIds,
+  }) async {
+    setState(() {
+      _selectedStateIds
+        ..clear()
+        ..addAll(stateIds);
+
+      _selectedCourseIds
+        ..clear()
+        ..addAll(courseIds);
+
+      _selectedNoticeTypeIds
+        ..clear()
+        ..addAll(noticeTypeIds);
+
+      _selectedRoundIds
+        ..clear()
+        ..addAll(roundIds);
+    });
+
+    Navigator.pop(context);
+
+    await _loadFirstPage();
+  }
+
+  Future<void> _clearFilters() async {
+    final bool hadFilters = _hasActiveFilters;
+
+    setState(() {
+      _selectedStateIds.clear();
+      _selectedCourseIds.clear();
+      _selectedNoticeTypeIds.clear();
+      _selectedRoundIds.clear();
+    });
+
+    if (hadFilters) {
+      await _loadFirstPage();
+    }
+  }
+
+  // ============================================================
+  // BUILD
+  // ============================================================
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAF9),
-      appBar: AppBar(
-        title: const Text("Notifications"),
-        automaticallyImplyLeading: ModalRoute.of(context)?.canPop ?? false,
-      ),
+      appBar: _buildAppBar(),
+      body: Column(
+        children: [
+          NotificationFilterBar(
+            stateName: _selectedStateName,
+            courseName: _selectedCourseName,
+            noticeTypeName: _selectedNoticeTypeName,
+            roundName: _selectedRoundName,
+            onFilterTap: _openFilterSheet,
+            onClear: _clearFilters,
+          ),
 
-      body: FutureBuilder<List<dynamic>>(
-        future: futureData,
-        builder: (context, snapshot) {
-          // 🔥 LOADING
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return ListView.builder(
-              itemCount: 6,
-              // ignore: unnecessary_underscores
-              itemBuilder: (_, __) => const NotificationSkeleton(),
+          Expanded(child: _buildBody()),
+        ],
+      ),
+    );
+  }
+
+  AppBar _buildAppBar() {
+    return AppBar(
+      title: const Text("Notifications"),
+      actions: [
+       // _buildFilterButton(),
+        _buildTotalCount()],
+    );
+  }
+
+  Widget _buildFilterButton() {
+    return IconButton(
+      onPressed: _openFilterSheet,
+      icon: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          const Icon(Icons.tune_rounded),
+          if (_hasActiveFilters)
+            Positioned(
+              right: -2,
+              top: -2,
+              child: Container(
+                width: 8,
+                height: 8,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFEF4444),
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTotalCount() {
+    if (_isInitialLoading || _total <= 0) {
+      return const SizedBox.shrink();
+    }
+
+    return Center(
+      child: Container(
+        margin: const EdgeInsets.only(right: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+        decoration: BoxDecoration(
+          color: const Color(0xFFEFFFF8),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Text(
+          "$_total notices",
+          style: const TextStyle(
+            fontSize: 11,
+            color: Color(0xFF19191B),
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ============================================================
+  // BODY
+  // ============================================================
+
+  Widget _buildBody() {
+    if (_isInitialLoading) {return const NotificationSkeletonList(itemCount: 6);}
+    if (_hasError && _notifications.isEmpty) {return NotificationErrorState(onRetry: _loadFirstPage);}
+    if (_notifications.isEmpty) {return const NotificationEmptyState();}
+
+    return RefreshIndicator(
+      color: Color(0xFF0B6E5D),
+      onRefresh: _refresh,
+      child: ListView.builder(
+        controller: _scrollController,
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.only(top: 0, bottom: 14),
+        itemCount: _notifications.length + (_isLoadingMore ? 1 : 0),
+        itemBuilder: (context, index) {
+          if (index >= _notifications.length) {
+            return const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: NotificationSkeleton(),
             );
           }
 
-          // ❌ ERROR
-          if (snapshot.hasError) {
-            return const Center(child: Text("Error"));
-          }
-
-          // ✅ DATA
-          final data = snapshot.data!;
-
-          // 🔥 SORT (latest first)
-          data.sort(
-            (a, b) => DateTime.parse(
-              b['created_at'],
-            ).compareTo(DateTime.parse(a['created_at'])),
-          );
-
-          // 🔥 FILTER
-          final filteredData = selectedStateId == null
-              ? data
-              : data.where((e) => e['state_id'] == selectedStateId).toList();
-
-          return Column(
-            children: [
-              // 🔽 DROPDOWN
-              Padding(
-                padding: const EdgeInsets.all(12),
-                child: DropdownButtonFormField<int>(
-                  initialValue: selectedStateId,
-                  hint: const Text("Select State"),
-                  decoration: InputDecoration(
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                  ),
-                  items: states.map((state) {
-                    return DropdownMenuItem<int>(
-                      value: state['id'],
-                      child: Text(state['name']),
-                    );
-                  }).toList(),
-                  onChanged: (value) {
-                    setState(() {
-                      selectedStateId = value;
-                    });
-                  },
-                ),
-              ),
-
-              // 🔽 LIST
-              Expanded(
-                child: RefreshIndicator(
-                  color: const Color(0xFF0B6E5D),
-                  onRefresh: refreshNotifications,
-                  child: ListView.builder(
-                    itemCount: filteredData.length,
-                    itemBuilder: (context, index) {
-                      return NotificationCard(data: filteredData[index]);
-                    },
-                  ),
-                ),
-              ),
-            ],
-          );
+          return NotificationCard(notification: _notifications[index]);
         },
       ),
     );

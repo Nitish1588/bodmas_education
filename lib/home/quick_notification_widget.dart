@@ -4,13 +4,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
+import '../notification/model/notification_model.dart';
 import '../notification/notification_service.dart';
 import '../widgets/rotating_waves.dart';
 
 class QuickNotificationSection extends StatefulWidget {
   final VoidCallback? onViewAll;
 
-  const QuickNotificationSection({super.key, this.onViewAll});
+  const QuickNotificationSection({
+    super.key,
+    this.onViewAll,
+  });
 
   @override
   State<QuickNotificationSection> createState() =>
@@ -18,9 +22,10 @@ class QuickNotificationSection extends StatefulWidget {
 }
 
 class _QuickNotificationSectionState extends State<QuickNotificationSection> {
-  final ScrollController _scrollController = ScrollController();
+  final ScrollController _scrollController =
+  ScrollController();
 
-  List<dynamic> notifications = [];
+  List<NotificationModel> notifications = [];
 
   Timer? autoScrollTimer;
 
@@ -36,7 +41,10 @@ class _QuickNotificationSectionState extends State<QuickNotificationSection> {
     fetchNotifications();
 
     _scrollController.addListener(() {
-      if (_scrollController.position.isScrollingNotifier.value) {
+      if (_scrollController
+          .position
+          .isScrollingNotifier
+          .value) {
         pauseAutoScroll();
       }
     });
@@ -46,39 +54,46 @@ class _QuickNotificationSectionState extends State<QuickNotificationSection> {
   // CHECK WHETHER NOTIFICATION WAS PUBLISHED TODAY
   // ============================================================
 
-  bool isTodayNotification(dynamic createdAt) {
+  bool isTodayNotification(DateTime? createdAt) {
     if (createdAt == null) {
       return false;
     }
 
-    try {
-      final date = DateTime.parse(createdAt.toString()).toLocal();
-      final now = DateTime.now();
+    final date = createdAt.toLocal();
+    final now = DateTime.now();
 
-      return date.year == now.year &&
-          date.month == now.month &&
-          date.day == now.day;
-    } catch (e) {
-      debugPrint("Date parse error: $e");
-      return false;
-    }
+    return date.year == now.year &&
+        date.month == now.month &&
+        date.day == now.day;
   }
 
   // ============================================================
-  // PDF DOWNLOAD
+  // FILE DOWNLOAD
   // ============================================================
 
-  Future<void> downloadAndOpenPDF(String url) async {
+  Future<void> downloadAndOpenFile(
+      String fileName,
+      ) async {
     try {
-      final dir = await getTemporaryDirectory();
+      final dir =
+      await getTemporaryDirectory();
 
-      final filePath = "${dir.path}/${url.split('/').last}";
+      final filePath =
+          "${dir.path}/$fileName";
 
-      await Dio().download(url, filePath);
+      final fileUrl =
+          "https://bodmaseducation.com/storage/notices/$fileName";
+
+      await Dio().download(
+        fileUrl,
+        filePath,
+      );
 
       await OpenFile.open(filePath);
     } catch (e) {
-      debugPrint("PDF Error: $e");
+      debugPrint(
+        "Notification file error: $e",
+      );
     }
   }
 
@@ -88,36 +103,42 @@ class _QuickNotificationSectionState extends State<QuickNotificationSection> {
 
   Future<void> fetchNotifications() async {
     try {
-      setState(() {
-        isLoading = true;
-        hasError = false;
-        errorMessage = "";
-      });
-
-      final data = await NotificationService.fetchNotifications();
-
-      data.sort((a, b) {
-        return DateTime.parse(
-          b['created_at'],
-        ).compareTo(DateTime.parse(a['created_at']));
-      });
-
       if (mounted) {
         setState(() {
-          notifications = data;
-          isLoading = false;
+          isLoading = true;
+          hasError = false;
+          errorMessage = "";
         });
+      }
 
+      // NEW API RESPONSE
+      final result =
+      await NotificationService.fetchNotifications(
+        page: 1,
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        notifications = result.notifications;
+        isLoading = false;
+        hasError = false;
+      });
+
+      if (notifications.isNotEmpty) {
         startAutoScroll();
       }
     } catch (e) {
-      debugPrint("Notification Error: $e");
+      debugPrint(
+        "Notification Error: $e",
+      );
 
       if (mounted) {
         setState(() {
           isLoading = false;
           hasError = true;
-          errorMessage = "No internet connection or server error";
+          errorMessage =
+          "No internet connection or server error";
         });
       }
     }
@@ -130,27 +151,43 @@ class _QuickNotificationSectionState extends State<QuickNotificationSection> {
   void startAutoScroll() {
     autoScrollTimer?.cancel();
 
-    autoScrollTimer = Timer.periodic(const Duration(seconds: 3), (_) {
-      if (!_scrollController.hasClients) return;
+    autoScrollTimer = Timer.periodic(
+      const Duration(seconds: 3),
+          (_) {
+        if (!_scrollController.hasClients) {
+          return;
+        }
 
-      if (isUserScrolling) return;
+        if (isUserScrolling) {
+          return;
+        }
 
-      final double current = _scrollController.offset;
+        final double current =
+            _scrollController.offset;
 
-      final double max = _scrollController.position.maxScrollExtent;
+        final double max =
+            _scrollController
+                .position
+                .maxScrollExtent;
 
-      double next = current + 70;
+        double next = current + 70;
 
-      if (next >= max) {
-        next = 0;
-      }
+        if (max <= 0) {
+          return;
+        }
 
-      _scrollController.animateTo(
-        next,
-        duration: const Duration(milliseconds: 700),
-        curve: Curves.easeInOut,
-      );
-    });
+        if (next >= max) {
+          next = 0;
+        }
+
+        _scrollController.animateTo(
+          next,
+          duration:
+          const Duration(milliseconds: 700),
+          curve: Curves.easeInOut,
+        );
+      },
+    );
   }
 
   // ============================================================
@@ -160,9 +197,14 @@ class _QuickNotificationSectionState extends State<QuickNotificationSection> {
   void pauseAutoScroll() {
     isUserScrolling = true;
 
-    Future.delayed(const Duration(seconds: 3), () {
-      isUserScrolling = false;
-    });
+    Future.delayed(
+      const Duration(seconds: 3),
+          () {
+        if (mounted) {
+          isUserScrolling = false;
+        }
+      },
+    );
   }
 
   @override
@@ -177,17 +219,23 @@ class _QuickNotificationSectionState extends State<QuickNotificationSection> {
   // TODAY TIMELINE DOT
   // ============================================================
 
-  Widget buildTimelineDot(bool isToday) {
+  Widget buildTimelineDot(
+      bool isToday,
+      ) {
     if (isToday) {
       return Container(
         width: 22,
         height: 22,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: const Color(0xFF2D8C7C).withValues(alpha: .12),
+          color: const Color(
+            0xFF2D8C7C,
+          ).withValues(alpha: .12),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF2D8C7C).withValues(alpha: .35),
+              color: const Color(
+                0xFF2D8C7C,
+              ).withValues(alpha: .35),
               blurRadius: 10,
               spreadRadius: 2,
             ),
@@ -197,12 +245,16 @@ class _QuickNotificationSectionState extends State<QuickNotificationSection> {
           child: Container(
             width: 12,
             height: 12,
-            decoration: const BoxDecoration(
+            decoration:
+            const BoxDecoration(
               shape: BoxShape.circle,
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color(0xFF63C5B5), Color(0xFF2D8C7C)],
+                colors: [
+                  Color(0xFF63C5B5),
+                  Color(0xFF2D8C7C),
+                ],
               ),
             ),
           ),
@@ -213,7 +265,8 @@ class _QuickNotificationSectionState extends State<QuickNotificationSection> {
     return Container(
       width: 12,
       height: 12,
-      decoration: const BoxDecoration(
+      decoration:
+      const BoxDecoration(
         shape: BoxShape.circle,
         color: Color(0xFF2D8C7C),
       ),
@@ -226,14 +279,24 @@ class _QuickNotificationSectionState extends State<QuickNotificationSection> {
 
   Widget buildNewBadge() {
     return Container(
-      margin: const EdgeInsets.only(top: 5),
-      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+      margin:
+      const EdgeInsets.only(top: 5),
+      padding:
+      const EdgeInsets.symmetric(
+        horizontal: 5,
+        vertical: 2,
+      ),
       decoration: BoxDecoration(
-        color: const Color(0xFF2D8C7C),
-        borderRadius: BorderRadius.circular(8),
+        color: const Color(
+          0xFF2D8C7C,
+        ),
+        borderRadius:
+        BorderRadius.circular(8),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF2D8C7C).withValues(alpha: .25),
+            color: const Color(
+              0xFF2D8C7C,
+            ).withValues(alpha: .25),
             blurRadius: 5,
           ),
         ],
@@ -254,31 +317,45 @@ class _QuickNotificationSectionState extends State<QuickNotificationSection> {
   // NOTIFICATION CARD
   // ============================================================
 
-  Widget buildNotificationCard(dynamic item, bool isToday) {
+  Widget buildNotificationCard(
+      NotificationModel item,
+      bool isToday,
+      ) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
+      padding:
+      const EdgeInsets.symmetric(
+        horizontal: 15,
+        vertical: 13,
+      ),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(15),
+        borderRadius:
+        BorderRadius.circular(15),
 
         // TODAY = slightly stronger highlight
         gradient: isToday
             ? const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Color(0xFFF0FBF8),
-                  Color(0xFFE1F5F0),
-                  Color(0xFFD8F3EC),
-                ],
-              )
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFFF0FBF8),
+            Color(0xFFE1F5F0),
+            Color(0xFFD8F3EC),
+          ],
+        )
             : const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Colors.white, Color(0xFFF7FCFB), Color(0xFFEAF8F5)],
-              ),
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Colors.white,
+            Color(0xFFF7FCFB),
+            Color(0xFFEAF8F5),
+          ],
+        ),
 
         border: Border.all(
-          color: isToday ? const Color(0xFF9DDACD) : const Color(0xFFD7EEE8),
+          color: isToday
+              ? const Color(0xFF9DDACD)
+              : const Color(0xFFD7EEE8),
           width: isToday ? 1.2 : 1,
         ),
 
@@ -286,9 +363,13 @@ class _QuickNotificationSectionState extends State<QuickNotificationSection> {
           BoxShadow(
             color: const Color(
               0xFF2D8C7C,
-            ).withValues(alpha: isToday ? .14 : .08),
-            blurRadius: isToday ? 14 : 10,
-            offset: const Offset(0, 4),
+            ).withValues(
+              alpha: isToday ? .14 : .08,
+            ),
+            blurRadius:
+            isToday ? 14 : 10,
+            offset:
+            const Offset(0, 4),
           ),
         ],
       ),
@@ -296,55 +377,79 @@ class _QuickNotificationSectionState extends State<QuickNotificationSection> {
         children: [
           Expanded(
             child: Text(
-              item["title"] ?? "",
+              item.title,
               maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              overflow:
+              TextOverflow.ellipsis,
+              style:
+              const TextStyle(
                 fontSize: 14,
-                fontWeight: FontWeight.w700,
+                fontWeight:
+                FontWeight.w700,
                 height: 1.4,
-                color: Color(0xFF1E293B),
+                color:
+                Color(0xFF1E293B),
               ),
             ),
           ),
 
           const SizedBox(width: 10),
 
-          if (item["file"] != null && item["file"].toString().isNotEmpty)
+          if (item.file != null &&
+              item.file!
+                  .trim()
+                  .isNotEmpty)
             InkWell(
               onTap: () {
-                final pdfUrl =
-                    "https://bodmaseducation.com/storage/notices/${item['file']}";
-
-                downloadAndOpenPDF(pdfUrl);
+                downloadAndOpenFile(
+                  item.file!,
+                );
               },
-              borderRadius: BorderRadius.circular(25),
+              borderRadius:
+              BorderRadius.circular(
+                25,
+              ),
               child: Container(
-                padding: const EdgeInsets.symmetric(
+                padding:
+                const EdgeInsets.symmetric(
                   horizontal: 12,
                   vertical: 6,
                 ),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF63C5B5), Color(0xFF2D8C7C)],
+                decoration:
+                BoxDecoration(
+                  gradient:
+                  const LinearGradient(
+                    colors: [
+                      Color(0xFF63C5B5),
+                      Color(0xFF2D8C7C),
+                    ],
                   ),
-                  borderRadius: BorderRadius.circular(25),
+                  borderRadius:
+                  BorderRadius.circular(
+                    25,
+                  ),
                 ),
                 child: const Row(
-                  mainAxisSize: MainAxisSize.min,
+                  mainAxisSize:
+                  MainAxisSize.min,
                   children: [
                     Icon(
-                      Icons.picture_as_pdf_rounded,
-                      color: Colors.white,
+                      Icons
+                          .picture_as_pdf_rounded,
+                      color:
+                      Colors.white,
                       size: 15,
                     ),
                     SizedBox(width: 5),
                     Text(
                       "View",
-                      style: TextStyle(
-                        color: Colors.white,
+                      style:
+                      TextStyle(
+                        color:
+                        Colors.white,
                         fontSize: 11,
-                        fontWeight: FontWeight.w700,
+                        fontWeight:
+                        FontWeight.w700,
                       ),
                     ),
                   ],
@@ -361,14 +466,17 @@ class _QuickNotificationSectionState extends State<QuickNotificationSection> {
   // ============================================================
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(
+      BuildContext context,
+      ) {
     if (isLoading) {
       return const SizedBox(
         height: 160,
         child: Center(
           child: RotatingWaves(
             size: 150,
-            color: Color(0xFF2D8C7C),
+            color:
+            Color(0xFF2D8C7C),
             centered: true,
           ),
         ),
@@ -380,37 +488,68 @@ class _QuickNotificationSectionState extends State<QuickNotificationSection> {
         height: 160,
         child: Center(
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisAlignment:
+            MainAxisAlignment.center,
             children: [
-              const Icon(Icons.wifi_off_rounded, size: 42, color: Colors.grey),
+              const Icon(
+                Icons.wifi_off_rounded,
+                size: 42,
+                color: Colors.grey,
+              ),
 
-              const SizedBox(height: 10),
+              const SizedBox(
+                height: 10,
+              ),
 
               const Text(
                 "You're offline",
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                style: TextStyle(
+                  fontWeight:
+                  FontWeight.bold,
+                  fontSize: 16,
+                ),
               ),
 
-              const SizedBox(height: 5),
+              const SizedBox(
+                height: 5,
+              ),
 
               Text(
                 errorMessage,
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 12, color: Colors.grey),
+                textAlign:
+                TextAlign.center,
+                style:
+                const TextStyle(
+                  fontSize: 12,
+                  color: Colors.grey,
+                ),
               ),
 
-              const SizedBox(height: 15),
+              const SizedBox(
+                height: 15,
+              ),
 
               ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF2D8C7C),
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(25),
+                style:
+                ElevatedButton.styleFrom(
+                  backgroundColor:
+                  const Color(
+                    0xFF2D8C7C,
+                  ),
+                  foregroundColor:
+                  Colors.white,
+                  shape:
+                  RoundedRectangleBorder(
+                    borderRadius:
+                    BorderRadius.circular(
+                      25,
+                    ),
                   ),
                 ),
-                onPressed: fetchNotifications,
-                child: const Text("Retry"),
+                onPressed:
+                fetchNotifications,
+                child:
+                const Text("Retry"),
               ),
             ],
           ),
@@ -423,9 +562,13 @@ class _QuickNotificationSectionState extends State<QuickNotificationSection> {
     }
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 15),
+      padding:
+      const EdgeInsets.symmetric(
+        horizontal: 15,
+      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment:
+        CrossAxisAlignment.start,
         children: [
           // ======================================================
           // HEADER
@@ -433,86 +576,135 @@ class _QuickNotificationSectionState extends State<QuickNotificationSection> {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(11),
-                decoration: BoxDecoration(
+                padding:
+                const EdgeInsets.all(11),
+                decoration:
+                BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Color(0xFF63C5B5), Color(0xFF2D8C7C)],
+                  gradient:
+                  const LinearGradient(
+                    begin:
+                    Alignment.topLeft,
+                    end:
+                    Alignment.bottomRight,
+                    colors: [
+                      Color(0xFF63C5B5),
+                      Color(0xFF2D8C7C),
+                    ],
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF2D8C7C).withValues(alpha: .25),
+                      color:
+                      const Color(
+                        0xFF2D8C7C,
+                      ).withValues(
+                        alpha: .25,
+                      ),
                       blurRadius: 12,
-                      offset: const Offset(0, 5),
+                      offset:
+                      const Offset(0, 5),
                     ),
                   ],
                 ),
                 child: const Icon(
-                  Icons.notifications_active_rounded,
+                  Icons
+                      .notifications_active_rounded,
                   color: Colors.white,
                   size: 20,
                 ),
               ),
 
-              const SizedBox(width: 15),
+              const SizedBox(
+                width: 15,
+              ),
 
               const Expanded(
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment:
+                  CrossAxisAlignment
+                      .start,
                   children: [
                     Text(
                       "Notifications",
                       style: TextStyle(
                         fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF1E293B),
+                        fontWeight:
+                        FontWeight.w800,
+                        color:
+                        Color(0xFF1E293B),
                       ),
                     ),
-
                     SizedBox(height: 2),
-
                     Text(
                       "Latest announcements & updates",
-                      style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color:
+                        Color(0xFF64748B),
+                      ),
                     ),
                   ],
                 ),
               ),
 
               InkWell(
-                borderRadius: BorderRadius.circular(30),
-                onTap: widget.onViewAll,
+                borderRadius:
+                BorderRadius.circular(
+                  30,
+                ),
+                onTap:
+                widget.onViewAll,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(
+                  padding:
+                  const EdgeInsets.symmetric(
                     horizontal: 14,
                     vertical: 8,
                   ),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFEAF8F5), Color(0xFFD8F3EC)],
+                  decoration:
+                  BoxDecoration(
+                    gradient:
+                    const LinearGradient(
+                      colors: [
+                        Color(0xFFEAF8F5),
+                        Color(0xFFD8F3EC),
+                      ],
                     ),
-                    borderRadius: BorderRadius.circular(30),
-                    border: Border.all(color: const Color(0xFFBFE8DF)),
+                    borderRadius:
+                    BorderRadius.circular(
+                      30,
+                    ),
+                    border: Border.all(
+                      color:
+                      const Color(
+                        0xFFBFE8DF,
+                      ),
+                    ),
                   ),
                   child: const Row(
-                    mainAxisSize: MainAxisSize.min,
+                    mainAxisSize:
+                    MainAxisSize.min,
                     children: [
                       Text(
                         "View All",
-                        style: TextStyle(
-                          color: Color(0xFF2D8C7C),
-                          fontWeight: FontWeight.w700,
+                        style:
+                        TextStyle(
+                          color:
+                          Color(
+                            0xFF2D8C7C,
+                          ),
+                          fontWeight:
+                          FontWeight.w700,
                         ),
                       ),
-
                       SizedBox(width: 3),
-
                       Icon(
-                        Icons.arrow_forward_ios_rounded,
+                        Icons
+                            .arrow_forward_ios_rounded,
                         size: 13,
-                        color: Color(0xFF2D8C7C),
+                        color:
+                        Color(
+                          0xFF2D8C7C,
+                        ),
                       ),
                     ],
                   ),
@@ -521,34 +713,57 @@ class _QuickNotificationSectionState extends State<QuickNotificationSection> {
             ],
           ),
 
-          const SizedBox(height: 15),
+          const SizedBox(
+            height: 15,
+          ),
 
           // ======================================================
           // NOTIFICATION LIST
           // ======================================================
           SizedBox(
             height: 165,
-            child: NotificationListener<UserScrollNotification>(
-              onNotification: (notification) {
-                if (notification.direction != ScrollDirection.idle) {
+            child:
+            NotificationListener<
+                UserScrollNotification>(
+              onNotification:
+                  (notification) {
+                if (notification
+                    .direction !=
+                    ScrollDirection
+                        .idle) {
                   pauseAutoScroll();
                 }
 
                 return true;
               },
-              child: ListView.builder(
-                controller: _scrollController,
-                physics: const BouncingScrollPhysics(),
-                itemCount: notifications.length,
-                itemBuilder: (context, index) {
-                  final item = notifications[index];
+              child:
+              ListView.builder(
+                controller:
+                _scrollController,
+                physics:
+                const BouncingScrollPhysics(),
+                itemCount:
+                notifications.length,
+                itemBuilder:
+                    (context, index) {
+                  final item =
+                  notifications[
+                  index];
 
-                  final bool isToday = isTodayNotification(item["created_at"]);
+                  final bool isToday =
+                  isTodayNotification(
+                    item.createdAt,
+                  );
 
                   return Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
+                    padding:
+                    const EdgeInsets.only(
+                      bottom: 4,
+                    ),
                     child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment:
+                      CrossAxisAlignment
+                          .start,
                       children: [
                         // ==================================================
                         // TIMELINE
@@ -557,32 +772,52 @@ class _QuickNotificationSectionState extends State<QuickNotificationSection> {
                           width: 35,
                           child: Column(
                             children: [
-                              // TODAY = BIG GLOWING DOT
-                              buildTimelineDot(isToday),
+                              buildTimelineDot(
+                                isToday,
+                              ),
 
-                              // NEW BADGE
-                              if (isToday) buildNewBadge(),
+                              if (isToday)
+                                buildNewBadge(),
 
-                              const SizedBox(height: 3),
+                              const SizedBox(
+                                height: 3,
+                              ),
 
-                              // TIMELINE LINE
                               Container(
-                                width: isToday ? 2 : 1.5,
-                                height: isToday ? 50 : 58,
+                                width:
+                                isToday
+                                    ? 2
+                                    : 1.5,
+                                height:
+                                isToday
+                                    ? 50
+                                    : 58,
                                 color: isToday
-                                    ? const Color(0xFFB4E3DA)
-                                    : const Color(0xFFD6ECE7),
+                                    ? const Color(
+                                  0xFFB4E3DA,
+                                )
+                                    : const Color(
+                                  0xFFD6ECE7,
+                                ),
                               ),
                             ],
                           ),
                         ),
 
-                        const SizedBox(width: 4),
+                        const SizedBox(
+                          width: 4,
+                        ),
 
                         // ==================================================
                         // NOTIFICATION CARD
                         // ==================================================
-                        Expanded(child: buildNotificationCard(item, isToday)),
+                        Expanded(
+                          child:
+                          buildNotificationCard(
+                            item,
+                            isToday,
+                          ),
+                        ),
                       ],
                     ),
                   );
