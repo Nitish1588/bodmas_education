@@ -1,4 +1,3 @@
-import 'package:bodmas_education/college/college_card_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../college/screens/college_screen.dart';
@@ -9,7 +8,6 @@ import '../login/login_screen.dart';
 import '../login/services/auth_service.dart';
 import '../login/services/session.dart';
 import '../notification-service.dart';
-import '../notification/local_notification_service.dart';
 import '../notification/notification_screen.dart';
 import '../widgets/app_snackbar.dart';
 import 'booking/booked_model.dart';
@@ -27,7 +25,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final BookingController bookingController = BookingController();
   List<BookingModel> bookings = [];
   bool isLoading = true;
-
   List<PurchasedCutoffModel> purchasedCutoffs = [];
 
   bool isCutoffLoading = true;

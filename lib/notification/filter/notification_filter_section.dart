@@ -111,7 +111,7 @@ class NotificationFilterSection extends StatelessWidget {
             return InkWell(
               onTap: () {
                 if (selected) {
-                  // Tap again = clear selection.
+                  // Tap again = clear selection.345
                   onSelectionChanged(null);
                 } else {
                   // Select this item.

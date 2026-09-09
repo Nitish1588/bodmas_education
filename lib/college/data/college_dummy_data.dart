@@ -1,209 +1,575 @@
 import '../models/college_model.dart';
+import '../models/college_detail_model.dart';
+import '../services/college_api_service.dart';
 
 class CollegeDummyData {
+  // ==========================================================
+  // COLLEGE LIST
+  // ==========================================================
+
   static final List<CollegeModel> colleges = [
     CollegeModel(
-      id: 1,
-      name: 'Delhi University',
-      shortName: 'DU',
-      location: 'New Delhi',
-      state: 'Delhi',
-      type: 'Central University',
-      established: '1922',
-      rating: '4.7',
-      students: '90,000+',
-      logoColor: 'green',
-      description:
-          'One of India’s most prestigious central universities with a wide range of undergraduate and postgraduate programs.',
-      about:
-          'University of Delhi is a premier central university known for academic excellence, vibrant campus life and a strong network of affiliated colleges. It offers programs across Arts, Science, Commerce, Management and several other disciplines.',
-      admission:
-          'Admissions are primarily conducted through CUET followed by the university admission process. Students should check the official admission portal for current dates and eligibility.',
-      courses: ['B.A.', 'B.Com', 'B.Sc', 'BBA', 'M.A.', 'M.Com', 'M.Sc'],
-      facilities: [
-        'Central Library',
-        'Hostels',
-        'Sports Complex',
-        'Computer Labs',
-        'Cafeteria',
-        'Medical Centre',
-      ],
-      highlights: [
-        'NAAC Accredited',
-        'Central University',
-        'Top Ranked University',
-        'Multiple Affiliated Colleges',
-      ],
+      id: 117,
+      pageId: null,
+      name: 'A.J. Institute of Dental Sciences, Mangalore',
+      slug: 'a-j-institute-of-dental-sciences-mangalore',
+      shortName: 'A.J. Institute of Dental Sciences',
+      collegeCode: 'AJIDS',
+      image: '392af932-28e5-4404-86f8-4f16545e2380.jpg',
+      address: 'NH 66, Kuntikan, Mangaluru, Karnataka 57500',
+      city: 'Mangaluru',
+      district: 'Dakshina Kannada',
+      pincode: '575004',
+      university: 'Rajiv Gandhi University of Health Sciences',
+      counsellingType: 'NEET UG',
+      ownership: 'Private',
+      website: 'https://example.com',
+      email: 'info@ajids.example.com',
+      phone: '+91 98765 43210',
+      establishedYear: 2001,
+      clinicalFact:
+          'The institute provides dental education with clinical training and practical exposure.',
+      bondPenalty: 'No major bond applicable.',
+      status: 1,
+      stateId: 11,
+      type: 'Private',
+      courseId: 2,
+      state: CollegeState(id: 11, name: 'Karnataka', type: 1),
     ),
 
     CollegeModel(
-      id: 2,
-      name: 'Jawaharlal Nehru University',
-      shortName: 'JNU',
-      location: 'New Delhi',
-      state: 'Delhi',
-      type: 'Central University',
-      established: '1969',
-      rating: '4.8',
-      students: '8,000+',
-      logoColor: 'orange',
-      description:
-          'A leading research-oriented university known for humanities, social sciences, languages and international studies.',
-      about:
-          'Jawaharlal Nehru University is one of India’s leading public universities. The university is widely recognised for research, interdisciplinary education and academic excellence.',
-      admission:
-          'Admission to various programs is based on national-level entrance examinations and university guidelines. Eligibility varies by program.',
-      courses: ['B.A. Hons', 'M.A.', 'M.Sc', 'MCA', 'M.Tech', 'Ph.D.'],
-      facilities: [
-        'Research Centres',
-        'Central Library',
-        'Hostels',
-        'Sports Facilities',
-        'Wi-Fi Campus',
-        'Health Centre',
+      id: 478,
+      pageId: null,
+      name: 'Al Azhar Medical College, Thodupuzha',
+      slug: 'al-azhar-medical-college-thodupuzha',
+      shortName: 'Al Azhar Medical College',
+      collegeCode: 'AAMC',
+      image: 'a2d8fbfa-be92-4bdd-b5a9-2e9ef8271c68.jpg',
+      address: 'Thodupuzha - Ezhalloor Road, Kumaramangalam, Kerala 685605',
+      city: 'Thodupuzha',
+      district: 'Idukki',
+      pincode: '685605',
+      university: 'Kerala University of Health Sciences',
+      counsellingType: 'NEET UG',
+      ownership: 'Private',
+      website: 'https://example.com',
+      email: 'admissions@alazhar.example.com',
+      phone: '+91 98765 12345',
+      establishedYear: 2014,
+      clinicalFact:
+          'A medical education campus offering undergraduate medical education with clinical exposure.',
+      bondPenalty: 'Applicable as per counselling and admission rules.',
+      status: 1,
+      stateId: 12,
+      type: 'Private',
+      courseId: 1,
+      state: CollegeState(id: 12, name: 'Kerala', type: 1),
+    ),
+
+    CollegeModel(
+      id: 205,
+      pageId: null,
+      name: 'King George Medical University, Lucknow',
+      slug: 'king-george-medical-university-lucknow',
+      shortName: 'KGMU',
+      collegeCode: 'KGMU',
+      image: 'kgmu.jpg',
+      address: 'Chowk, Lucknow, Uttar Pradesh 226003',
+      city: 'Lucknow',
+      district: 'Lucknow',
+      pincode: '226003',
+      university: 'King George Medical University',
+      counsellingType: 'NEET UG / NEET PG',
+      ownership: 'Government',
+      website: 'https://example.com',
+      email: 'info@kgmu.example.com',
+      phone: '+91 91234 56789',
+      establishedYear: 1905,
+      clinicalFact:
+          'A major medical institution with extensive clinical services, teaching hospitals and research facilities.',
+      bondPenalty:
+          'Government service bond may apply according to applicable rules.',
+      status: 1,
+      stateId: 26,
+      type: 'Government',
+      courseId: 1,
+      state: CollegeState(id: 26, name: 'Uttar Pradesh', type: 1),
+    ),
+
+    CollegeModel(
+      id: 311,
+      pageId: null,
+      name: 'Maulana Azad Medical College, New Delhi',
+      slug: 'maulana-azad-medical-college-new-delhi',
+      shortName: 'MAMC',
+      collegeCode: 'MAMC',
+      image: 'mamc.jpg',
+      address: 'Bahadur Shah Zafar Marg, New Delhi 110002',
+      city: 'New Delhi',
+      district: 'Central Delhi',
+      pincode: '110002',
+      university: 'University of Delhi',
+      counsellingType: 'NEET UG / NEET PG',
+      ownership: 'Government',
+      website: 'https://example.com',
+      email: 'admission@mamc.example.com',
+      phone: '+91 99887 66554',
+      establishedYear: 1959,
+      clinicalFact:
+          'A leading government medical college with extensive hospital-based clinical training.',
+      bondPenalty:
+          'Service conditions may apply according to government rules.',
+      status: 1,
+      stateId: 33,
+      type: 'Government',
+      courseId: 1,
+      state: CollegeState(id: 33, name: 'Delhi (GGSIPU)', type: 1),
+    ),
+
+    CollegeModel(
+      id: 412,
+      pageId: null,
+      name: 'Manipal College of Dental Sciences, Manipal',
+      slug: 'manipal-college-of-dental-sciences-manipal',
+      shortName: 'MCODS',
+      collegeCode: 'MCODS',
+      image: 'mcods.jpg',
+      address: 'Madhav Nagar, Manipal, Karnataka 576104',
+      city: 'Manipal',
+      district: 'Udupi',
+      pincode: '576104',
+      university: 'Manipal Academy of Higher Education',
+      counsellingType: 'NEET UG',
+      ownership: 'Private',
+      website: 'https://example.com',
+      email: 'admissions@mcods.example.com',
+      phone: '+91 90000 11223',
+      establishedYear: 1965,
+      clinicalFact:
+          'A dental education institution focused on academic learning, clinical training and research.',
+      bondPenalty: 'No major bond applicable.',
+      status: 1,
+      stateId: 11,
+      type: 'Private',
+      courseId: 2,
+      state: CollegeState(id: 11, name: 'Karnataka', type: 1),
+    ),
+
+    CollegeModel(
+      id: 526,
+      pageId: null,
+      name: 'SMS Medical College, Jaipur',
+      slug: 'sms-medical-college-jaipur',
+      shortName: 'SMS Medical College',
+      collegeCode: 'SMSMC',
+      image: 'sms-jaipur.jpg',
+      address: 'JLN Marg, Jaipur, Rajasthan 302004',
+      city: 'Jaipur',
+      district: 'Jaipur',
+      pincode: '302004',
+      university: 'Rajasthan University of Health Sciences',
+      counsellingType: 'NEET UG / NEET PG',
+      ownership: 'Government',
+      website: 'https://example.com',
+      email: 'contact@sms.example.com',
+      phone: '+91 91111 22334',
+      establishedYear: 1947,
+      clinicalFact:
+          'A government medical institution with teaching hospitals, postgraduate programs and research facilities.',
+      bondPenalty:
+          'Service bond may apply as per state government regulations.',
+      status: 1,
+      stateId: 21,
+      type: 'Government',
+      courseId: 1,
+      state: CollegeState(id: 21, name: 'Rajasthan', type: 1),
+    ),
+  ];
+
+  // ==========================================================
+  // COLLEGE DETAILS
+  // ==========================================================
+
+  static final Map<String, CollegeDetailResponse> details = {
+    'a-j-institute-of-dental-sciences-mangalore': CollegeDetailResponse(
+      college: colleges[0],
+      courses: [
+        CollegeCourseModel(
+          id: 1,
+          collegeId: 117,
+          courseId: 2,
+          degree: 'BDS',
+          duration: '5',
+          eligibility: 'NEET UG Qualified',
+          status: true,
+          course: CourseModel(
+            id: 2,
+            title: 'BDS',
+            description: 'Bachelor of Dental Surgery',
+            duration: 5,
+          ),
+        ),
+        CollegeCourseModel(
+          id: 2,
+          collegeId: 117,
+          courseId: 16,
+          degree: 'MDS',
+          duration: '3',
+          eligibility: 'NEET MDS Qualified',
+          status: true,
+          course: CourseModel(
+            id: 16,
+            title: 'MDS',
+            description: 'Master of Dental Surgery',
+            duration: 3,
+          ),
+        ),
       ],
-      highlights: [
-        'Research Focused',
-        'Central University',
-        'Large Campus',
-        'National Reputation',
+      fees: [
+        CollegeFeeModel({
+          'title': 'BDS Tuition Fee',
+          'amount': '₹4,50,000 / Year',
+        }),
+        CollegeFeeModel({'title': 'Hostel Fee', 'amount': '₹1,20,000 / Year'}),
+        CollegeFeeModel({'title': 'Security Deposit', 'amount': '₹25,000'}),
+      ],
+      seats: [
+        CollegeSeatModel({'title': 'BDS Total Seats', 'seats': '100'}),
+        CollegeSeatModel({'title': 'MDS Total Seats', 'seats': '18'}),
+      ],
+      counsellings: [
+        CollegeCounsellingModel({
+          'title': 'NEET UG',
+          'description':
+              'Admission to BDS is conducted through NEET UG counselling.',
+        }),
+        CollegeCounsellingModel({
+          'title': 'State Counselling',
+          'description':
+              'Eligible candidates can participate in the applicable state counselling process.',
+        }),
       ],
     ),
 
-    // CollegeModel(
-    //   id: 3,
-    //   name: 'Banaras Hindu University',
-    //   shortName: 'BHU',
-    //   location: 'Varanasi',
-    //   state: 'Uttar Pradesh',
-    //   type: 'Central University',
-    //   established: '1916',
-    //   rating: '4.6',
-    //   students: '30,000+',
-    //   logoColor: 'blue',
-    //   description:
-    //       'A historic central university offering multidisciplinary education across science, arts, medicine and technology.',
-    //   about:
-    //       'Banaras Hindu University is a major residential university located in Varanasi. It provides education and research opportunities across numerous disciplines and is known for its historic campus.',
-    //   admission:
-    //       'Different programs follow different admission routes. Candidates should check the latest university notification for entrance requirements and application timelines.',
-    //   courses: ['B.A.', 'B.Com', 'B.Sc', 'B.Tech', 'MBBS', 'M.A.', 'M.Sc'],
-    //   facilities: [
-    //     'Super Speciality Hospital',
-    //     'Library',
-    //     'Hostels',
-    //     'Laboratories',
-    //     'Sports Complex',
-    //     'Auditorium',
-    //   ],
-    //   highlights: [
-    //     'Historic University',
-    //     'Medical Facilities',
-    //     'Large Residential Campus',
-    //     'Research Programs',
-    //   ],
-    // ),
-    //
-    // CollegeModel(
-    //   id: 4,
-    //   name: 'Amity University',
-    //   shortName: 'AU',
-    //   location: 'Noida',
-    //   state: 'Uttar Pradesh',
-    //   type: 'Private University',
-    //   established: '2005',
-    //   rating: '4.4',
-    //   students: '30,000+',
-    //   logoColor: 'purple',
-    //   description:
-    //       'A modern private university offering professional programs across engineering, management, law and other disciplines.',
-    //   about:
-    //       'Amity University Noida provides a modern academic environment with professional programs, industry exposure and a wide range of extracurricular activities.',
-    //   admission:
-    //       'Admissions are generally based on academic qualifications and, depending on the course, entrance tests or other selection criteria.',
-    //   courses: ['B.Tech', 'BBA', 'BCA', 'MBA', 'LLB', 'M.Tech', 'MCA'],
-    //   facilities: [
-    //     'Modern Labs',
-    //     'Digital Library',
-    //     'Hostels',
-    //     'Gym',
-    //     'Sports Complex',
-    //     'Food Court',
-    //   ],
-    //   highlights: [
-    //     'Modern Campus',
-    //     'Industry Exposure',
-    //     'Professional Courses',
-    //     'Placement Support',
-    //   ],
-    // ),
-    //
-    // CollegeModel(
-    //   id: 5,
-    //   name: 'Manipal Academy of Higher Education',
-    //   shortName: 'MAHE',
-    //   location: 'Manipal',
-    //   state: 'Karnataka',
-    //   type: 'Deemed University',
-    //   established: '1953',
-    //   rating: '4.7',
-    //   students: '30,000+',
-    //   logoColor: 'red',
-    //   description:
-    //       'A multidisciplinary institution known for healthcare, engineering, management and research programs.',
-    //   about:
-    //       'Manipal Academy of Higher Education is a multidisciplinary institution with a strong emphasis on teaching, research and innovation. It has a diverse student community.',
-    //   admission:
-    //       'Program-specific entrance examinations and eligibility criteria apply. Applicants should check the latest admission notification for the selected program.',
-    //   courses: ['B.Tech', 'MBBS', 'B.Pharm', 'BBA', 'MBA', 'M.Tech', 'M.Sc'],
-    //   facilities: [
-    //     'Advanced Labs',
-    //     'Hospitals',
-    //     'Hostels',
-    //     'Research Centres',
-    //     'Sports',
-    //     'Innovation Hub',
-    //   ],
-    //   highlights: [
-    //     'Research Driven',
-    //     'Healthcare Programs',
-    //     'International Students',
-    //     'Innovation Focus',
-    //   ],
-    // ),
-    //
-    // CollegeModel(
-    //   id: 6,
-    //   name: 'Christ University',
-    //   shortName: 'CHRIST',
-    //   location: 'Bengaluru',
-    //   state: 'Karnataka',
-    //   type: 'Private University',
-    //   established: '1972',
-    //   rating: '4.5',
-    //   students: '20,000+',
-    //   logoColor: 'gold',
-    //   description:
-    //       'A multidisciplinary university offering undergraduate, postgraduate and doctoral programs across multiple fields.',
-    //   about:
-    //       'Christ University is a multidisciplinary institution known for its structured academic environment, professional courses and active student community.',
-    //   admission:
-    //       'The admission process varies according to the selected program and may include entrance tests, academic performance and interviews.',
-    //   courses: ['BBA', 'BCA', 'B.Com', 'B.Tech', 'MBA', 'MCA', 'M.Com'],
-    //   facilities: [
-    //     'Libraries',
-    //     'Computer Labs',
-    //     'Hostels',
-    //     'Auditorium',
-    //     'Sports Facilities',
-    //     'Cafeteria',
-    //   ],
-    //   highlights: [
-    //     'Multidisciplinary',
-    //     'Student Activities',
-    //     'Professional Programs',
-    //     'Research Opportunities',
-    //   ],
-    // ),
-  ];
+    'al-azhar-medical-college-thodupuzha': CollegeDetailResponse(
+      college: colleges[1],
+      courses: [
+        CollegeCourseModel(
+          id: 11,
+          collegeId: 478,
+          courseId: 1,
+          degree: 'MBBS',
+          duration: '5.5',
+          eligibility: 'NEET UG Qualified',
+          status: true,
+          course: CourseModel(
+            id: 1,
+            title: 'MBBS',
+            description: 'Bachelor of Medicine and Bachelor of Surgery',
+            duration: 5,
+          ),
+        ),
+        CollegeCourseModel(
+          id: 12,
+          collegeId: 478,
+          courseId: 15,
+          degree: 'MD/MS',
+          duration: '3',
+          eligibility: 'NEET PG Qualified',
+          status: true,
+          course: CourseModel(
+            id: 15,
+            title: 'MD/MS',
+            description: 'Postgraduate medical programs',
+            duration: 3,
+          ),
+        ),
+      ],
+      fees: [
+        CollegeFeeModel({
+          'title': 'MBBS Tuition Fee',
+          'amount': '₹8,50,000 / Year',
+        }),
+        CollegeFeeModel({'title': 'Hostel Fee', 'amount': '₹1,50,000 / Year'}),
+        CollegeFeeModel({'title': 'Other Charges', 'amount': '₹75,000 / Year'}),
+      ],
+      seats: [
+        CollegeSeatModel({'title': 'MBBS Seats', 'seats': '150'}),
+        CollegeSeatModel({'title': 'MD/MS Seats', 'seats': '42'}),
+      ],
+      counsellings: [
+        CollegeCounsellingModel({
+          'title': 'NEET UG Counselling',
+          'description':
+              'MBBS admissions are conducted through the applicable NEET UG counselling process.',
+        }),
+        CollegeCounsellingModel({
+          'title': 'NEET PG Counselling',
+          'description':
+              'Postgraduate admissions are subject to NEET PG counselling and eligibility requirements.',
+        }),
+      ],
+    ),
+
+    'king-george-medical-university-lucknow': CollegeDetailResponse(
+      college: colleges[2],
+      courses: [
+        CollegeCourseModel(
+          id: 21,
+          collegeId: 205,
+          courseId: 1,
+          degree: 'MBBS',
+          duration: '5.5',
+          eligibility: 'NEET UG Qualified',
+          status: true,
+          course: CourseModel(
+            id: 1,
+            title: 'MBBS',
+            description: 'Bachelor of Medicine and Bachelor of Surgery',
+            duration: 5,
+          ),
+        ),
+        CollegeCourseModel(
+          id: 22,
+          collegeId: 205,
+          courseId: 15,
+          degree: 'MD/MS',
+          duration: '3',
+          eligibility: 'NEET PG Qualified',
+          status: true,
+          course: CourseModel(
+            id: 15,
+            title: 'MD/MS',
+            description: 'Doctor of Medicine / Master of Surgery',
+            duration: 3,
+          ),
+        ),
+        CollegeCourseModel(
+          id: 23,
+          collegeId: 205,
+          courseId: 16,
+          degree: 'MDS',
+          duration: '3',
+          eligibility: 'NEET MDS Qualified',
+          status: true,
+          course: CourseModel(
+            id: 16,
+            title: 'MDS',
+            description: 'Master of Dental Surgery',
+            duration: 3,
+          ),
+        ),
+      ],
+      fees: [
+        CollegeFeeModel({
+          'title': 'MBBS Tuition Fee',
+          'amount': '₹80,000 / Year',
+        }),
+        CollegeFeeModel({'title': 'Hostel Fee', 'amount': '₹18,000 / Year'}),
+        CollegeFeeModel({
+          'title': 'University Charges',
+          'amount': '₹12,000 / Year',
+        }),
+      ],
+      seats: [
+        CollegeSeatModel({'title': 'MBBS Seats', 'seats': '250'}),
+        CollegeSeatModel({'title': 'MD/MS Seats', 'seats': '400+'}),
+        CollegeSeatModel({'title': 'MDS Seats', 'seats': '50'}),
+      ],
+      counsellings: [
+        CollegeCounsellingModel({
+          'title': 'UP NEET UG Counselling',
+          'description':
+              'MBBS admission is subject to NEET UG qualification and applicable counselling rules.',
+        }),
+        CollegeCounsellingModel({
+          'title': 'NEET PG Counselling',
+          'description':
+              'PG medical admissions are conducted according to NEET PG counselling regulations.',
+        }),
+      ],
+    ),
+
+    'maulana-azad-medical-college-new-delhi': CollegeDetailResponse(
+      college: colleges[3],
+      courses: [
+        CollegeCourseModel(
+          id: 31,
+          collegeId: 311,
+          courseId: 1,
+          degree: 'MBBS',
+          duration: '5.5',
+          eligibility: 'NEET UG Qualified',
+          status: true,
+          course: CourseModel(
+            id: 1,
+            title: 'MBBS',
+            description: 'Bachelor of Medicine and Bachelor of Surgery',
+            duration: 5,
+          ),
+        ),
+        CollegeCourseModel(
+          id: 32,
+          collegeId: 311,
+          courseId: 15,
+          degree: 'MD/MS',
+          duration: '3',
+          eligibility: 'NEET PG Qualified',
+          status: true,
+          course: CourseModel(
+            id: 15,
+            title: 'MD/MS',
+            description: 'Postgraduate medical programs',
+            duration: 3,
+          ),
+        ),
+      ],
+      fees: [
+        CollegeFeeModel({
+          'title': 'MBBS Tuition Fee',
+          'amount': '₹15,000 / Year',
+        }),
+        CollegeFeeModel({'title': 'Hostel Fee', 'amount': '₹25,000 / Year'}),
+      ],
+      seats: [
+        CollegeSeatModel({'title': 'MBBS Seats', 'seats': '250'}),
+        CollegeSeatModel({'title': 'PG Seats', 'seats': '300+'}),
+      ],
+      counsellings: [
+        CollegeCounsellingModel({
+          'title': 'NEET UG',
+          'description':
+              'MBBS admission is based on NEET UG and the applicable counselling process.',
+        }),
+        CollegeCounsellingModel({
+          'title': 'NEET PG',
+          'description':
+              'PG admission is based on NEET PG and applicable counselling guidelines.',
+        }),
+      ],
+    ),
+
+    'manipal-college-of-dental-sciences-manipal': CollegeDetailResponse(
+      college: colleges[4],
+      courses: [
+        CollegeCourseModel(
+          id: 41,
+          collegeId: 412,
+          courseId: 2,
+          degree: 'BDS',
+          duration: '5',
+          eligibility: 'NEET UG Qualified',
+          status: true,
+          course: CourseModel(
+            id: 2,
+            title: 'BDS',
+            description: 'Bachelor of Dental Surgery',
+            duration: 5,
+          ),
+        ),
+        CollegeCourseModel(
+          id: 42,
+          collegeId: 412,
+          courseId: 16,
+          degree: 'MDS',
+          duration: '3',
+          eligibility: 'NEET MDS Qualified',
+          status: true,
+          course: CourseModel(
+            id: 16,
+            title: 'MDS',
+            description: 'Master of Dental Surgery',
+            duration: 3,
+          ),
+        ),
+      ],
+      fees: [
+        CollegeFeeModel({
+          'title': 'BDS Tuition Fee',
+          'amount': '₹6,80,000 / Year',
+        }),
+        CollegeFeeModel({
+          'title': 'MDS Tuition Fee',
+          'amount': '₹9,50,000 / Year',
+        }),
+        CollegeFeeModel({'title': 'Hostel Fee', 'amount': '₹1,40,000 / Year'}),
+      ],
+      seats: [
+        CollegeSeatModel({'title': 'BDS Seats', 'seats': '100'}),
+        CollegeSeatModel({'title': 'MDS Seats', 'seats': '45'}),
+      ],
+      counsellings: [
+        CollegeCounsellingModel({
+          'title': 'NEET UG',
+          'description':
+              'BDS admission follows NEET UG based admission and counselling requirements.',
+        }),
+        CollegeCounsellingModel({
+          'title': 'NEET MDS',
+          'description':
+              'MDS admission is based on NEET MDS and applicable admission rules.',
+        }),
+      ],
+    ),
+
+    'sms-medical-college-jaipur': CollegeDetailResponse(
+      college: colleges[5],
+      courses: [
+        CollegeCourseModel(
+          id: 51,
+          collegeId: 526,
+          courseId: 1,
+          degree: 'MBBS',
+          duration: '5.5',
+          eligibility: 'NEET UG Qualified',
+          status: true,
+          course: CourseModel(
+            id: 1,
+            title: 'MBBS',
+            description: 'Bachelor of Medicine and Bachelor of Surgery',
+            duration: 5,
+          ),
+        ),
+        CollegeCourseModel(
+          id: 52,
+          collegeId: 526,
+          courseId: 15,
+          degree: 'MD/MS',
+          duration: '3',
+          eligibility: 'NEET PG Qualified',
+          status: true,
+          course: CourseModel(
+            id: 15,
+            title: 'MD/MS',
+            description: 'Postgraduate medical programs',
+            duration: 3,
+          ),
+        ),
+      ],
+      fees: [
+        CollegeFeeModel({
+          'title': 'MBBS Tuition Fee',
+          'amount': '₹75,000 / Year',
+        }),
+        CollegeFeeModel({'title': 'Hostel Fee', 'amount': '₹20,000 / Year'}),
+        CollegeFeeModel({'title': 'Other Charges', 'amount': '₹10,000 / Year'}),
+      ],
+      seats: [
+        CollegeSeatModel({'title': 'MBBS Seats', 'seats': '250'}),
+        CollegeSeatModel({'title': 'MD/MS Seats', 'seats': '300+'}),
+      ],
+      counsellings: [
+        CollegeCounsellingModel({
+          'title': 'Rajasthan NEET UG Counselling',
+          'description':
+              'MBBS admission is subject to NEET UG qualification and Rajasthan counselling requirements.',
+        }),
+        CollegeCounsellingModel({
+          'title': 'NEET PG Counselling',
+          'description':
+              'Postgraduate medical admission is conducted according to NEET PG counselling rules.',
+        }),
+      ],
+    ),
+  };
 }
