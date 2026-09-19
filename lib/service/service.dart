@@ -6,6 +6,7 @@ import 'package:bodmas_education/notification/notification_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:bodmas_education/Mentorship/mentorship.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../college/screens/college_screen.dart';
 import '../widgets/customwebview_screen.dart';
 
 /// ✅ MODEL (No more Map errors)
@@ -31,6 +32,36 @@ class ServicesScreen extends StatelessWidget {
   /// ✅ CLEAN DATA
   final List<ServiceModel> services = [
     ServiceModel(
+      title: "Notification",
+      icon: Icons.notifications_active_rounded,
+      color: const Color(0xFFEF4444), // Red
+      screen: const NotificationScreen(),
+    ),
+    ServiceModel(
+      title: "Meeting",
+      icon: Icons.person_rounded,
+      color: const Color(0xFFF59E0B), // Amber
+      screen: const MeetingScreen(),
+    ),
+    ServiceModel(
+      title: "Search your Colleges",
+      icon: Icons.school_rounded,
+      color: const Color(0xFF2563EB), // Royal Blue
+      screen: const CollegeScreen(),
+    ),
+    ServiceModel(
+      title: "Student Portal",
+      icon: Icons.dashboard_rounded, // Ya Icons.person_pin_rounded
+      color: const Color(0xFFEC4899), // Pink
+      url: "https://bodmaseducation.com/student/login/",
+    ),
+    ServiceModel(
+      title: "Mock Test",
+      icon: Icons.quiz_rounded,
+      color: const Color(0xFF10B981), // Emerald
+      url: "https://mocktest.bodmaseducation.com/",
+    ),
+    ServiceModel(
       title: "Mentorship",
       icon: Icons.people_rounded,
       color: const Color(0xFF2D8C7C), // Teal Green
@@ -43,22 +74,10 @@ class ServicesScreen extends StatelessWidget {
       screen: const CounsellingGuidanceScreen(),
     ),
     ServiceModel(
-      title: "Meeting",
-      icon: Icons.person_rounded,
-      color: const Color(0xFFF59E0B), // Amber
-      screen: const MeetingScreen(),
-    ),
-    ServiceModel(
-      title: "Mock Test",
-      icon: Icons.quiz_rounded,
-      color: const Color(0xFF10B981), // Emerald
-      url: "https://mocktest.bodmaseducation.com/",
-    ),
-    ServiceModel(
-      title: "Notification",
-      icon: Icons.notifications_active_rounded,
-      color: const Color(0xFFEF4444), // Red
-      screen: const NotificationScreen(),
+      title: "Cutoff",
+      icon: Icons.bar_chart_rounded,
+      color: const Color(0xFF6366F1), // Indigo
+      screen: const CutOffScreen(),
     ),
     ServiceModel(
       title: "Loan",
@@ -66,12 +85,7 @@ class ServicesScreen extends StatelessWidget {
       color: const Color(0xFF0EA5E9), // Sky Blue
       screen: const EducationLoanScreen(),
     ),
-    ServiceModel(
-      title: "Cutoff",
-      icon: Icons.bar_chart_rounded,
-      color: const Color(0xFF6366F1), // Indigo
-      screen: const CutOffScreen(),
-    ),
+
   ];
 
   @override
@@ -107,6 +121,8 @@ class ServicesScreen extends StatelessWidget {
         //   ),
         // ),
       ),
+
+
 
       body: Padding(
         padding: const EdgeInsets.all(14),
@@ -161,7 +177,7 @@ class _ServiceCardState extends State<_ServiceCard> {
               builder: (_) => CustomWebViewScreen(
                 url: service.url!,
                 title: service.title,
-                enableCleaner: false,
+                enableCleaner: true,
               ),
             ),
           );

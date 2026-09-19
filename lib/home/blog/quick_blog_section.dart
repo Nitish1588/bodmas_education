@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../blog/blog_service.dart';
-import '../blog/blog_webview_screen.dart';
-import '../widgets/rotating_waves.dart';
+import '../../blog/blog_service.dart';
+import '../../blog/blog_webview_screen.dart';
+import '../../widgets/rotating_waves.dart';
 import 'quick_blog_card.dart';
 
 class QuickBlogSection extends StatefulWidget {

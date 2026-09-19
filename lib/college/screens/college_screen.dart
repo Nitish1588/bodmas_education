@@ -28,8 +28,9 @@ class _CollegeScreenState extends State<CollegeScreen> {
 
   final List<CollegeModel> _colleges = [];
 
-  List<CollegeFilterModel> _states = [];
-  List<CollegeFilterModel> _courses = [];
+  // API filter data
+  List<CollegeStateFilter> _states = [];
+  List<CollegeCourseFilter> _courses = [];
 
   bool _isInitialLoading = true;
   bool _isRefreshing = false;
@@ -40,8 +41,12 @@ class _CollegeScreenState extends State<CollegeScreen> {
   int _currentPage = 1;
   bool _hasMorePages = false;
 
+  // Selected filters
   int? _selectedStateId;
   int? _selectedCourseId;
+
+  // All / Government / Private
+  String _selectedType = 'All';
 
   String _search = '';
 
@@ -59,8 +64,13 @@ class _CollegeScreenState extends State<CollegeScreen> {
     _searchDebounce?.cancel();
     _scrollController.dispose();
     _searchController.dispose();
+
     super.dispose();
   }
+
+  // ============================================================
+  // LOAD COLLEGES
+  // ============================================================
 
   Future<void> _loadColleges({bool refresh = false}) async {
     if (refresh) {
@@ -81,6 +91,9 @@ class _CollegeScreenState extends State<CollegeScreen> {
         search: _search,
         stateId: _selectedStateId,
         courseId: _selectedCourseId,
+
+        // Government / Private API filter
+        type: _selectedType == 'All' ? null : _selectedType,
       );
 
       if (!mounted) return;
@@ -90,6 +103,7 @@ class _CollegeScreenState extends State<CollegeScreen> {
           ..clear()
           ..addAll(response.colleges);
 
+        // Update filters received from API
         _states = response.states;
         _courses = response.courses;
 
@@ -107,8 +121,20 @@ class _CollegeScreenState extends State<CollegeScreen> {
         _isRefreshing = false;
         _errorMessage = e.message;
       });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        _isInitialLoading = false;
+        _isRefreshing = false;
+        _errorMessage = 'Something went wrong.';
+      });
     }
   }
+
+  // ============================================================
+  // LOAD MORE
+  // ============================================================
 
   Future<void> _loadMore() async {
     if (_isLoadingMore || !_hasMorePages) {
@@ -125,6 +151,10 @@ class _CollegeScreenState extends State<CollegeScreen> {
         search: _search,
         stateId: _selectedStateId,
         courseId: _selectedCourseId,
+
+        // IMPORTANT:
+        // Same type filter must go with pagination also.
+        type: _selectedType == 'All' ? null : _selectedType,
       );
 
       if (!mounted) return;
@@ -133,7 +163,6 @@ class _CollegeScreenState extends State<CollegeScreen> {
         _colleges.addAll(response.colleges);
 
         _currentPage = response.currentPage;
-
         _hasMorePages = response.hasMorePages;
 
         _isLoadingMore = false;
@@ -146,8 +175,20 @@ class _CollegeScreenState extends State<CollegeScreen> {
       });
 
       _showSnackBar(e.message);
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        _isLoadingMore = false;
+      });
+
+      _showSnackBar('Unable to load more colleges.');
     }
   }
+
+  // ============================================================
+  // SCROLL
+  // ============================================================
 
   void _onScroll() {
     if (!_scrollController.hasClients) {
@@ -160,6 +201,10 @@ class _CollegeScreenState extends State<CollegeScreen> {
       _loadMore();
     }
   }
+
+  // ============================================================
+  // SEARCH
+  // ============================================================
 
   void _onSearchChanged(String value) {
     _searchDebounce?.cancel();
@@ -175,20 +220,22 @@ class _CollegeScreenState extends State<CollegeScreen> {
     });
   }
 
+  // ============================================================
+  // OPEN FILTERS
+  // ============================================================
+
   Future<void> _openFilters() async {
-    final result = await showModalBottomSheet<Map<String, dynamic>>(
+    final result = await showModalBottomSheet<CollegeFilterResult>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
-      ),
+      backgroundColor: Colors.transparent,
       builder: (_) {
         return CollegeFilterSheet(
           states: _states,
           courses: _courses,
           selectedStateId: _selectedStateId,
           selectedCourseId: _selectedCourseId,
+          selectedType: _selectedType,
         );
       },
     );
@@ -198,23 +245,49 @@ class _CollegeScreenState extends State<CollegeScreen> {
     }
 
     setState(() {
-      _selectedStateId = result['stateId'] as int?;
+      _selectedStateId = result.stateId;
+      _selectedCourseId = result.courseId;
+      _selectedType = result.type;
+    });
 
-      _selectedCourseId = result['courseId'] as int?;
+    await _loadColleges();
+  }
+
+  // ============================================================
+  // CLEAR FILTERS
+  // ============================================================
+
+  void _clearFilters() {
+    setState(() {
+      _selectedStateId = null;
+      _selectedCourseId = null;
+      _selectedType = 'All';
     });
 
     _loadColleges();
   }
 
+  // ============================================================
+  // OPEN DETAILS
+  // ============================================================
+
   void _openDetails(CollegeModel college) {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) =>
-            CollegeDetailScreen(slug: college.slug, initialCollege: college),
+        builder: (_) {
+          return CollegeDetailScreen(
+            slug: college.slug,
+            initialCollege: college,
+          );
+        },
       ),
     );
   }
+
+  // ============================================================
+  // SNACKBAR
+  // ============================================================
 
   void _showSnackBar(String message) {
     ScaffoldMessenger.of(context)
@@ -224,6 +297,9 @@ class _CollegeScreenState extends State<CollegeScreen> {
       );
   }
 
+  // ============================================================
+  // BUILD
+  // ============================================================
 
   @override
   Widget build(BuildContext context) {
@@ -234,42 +310,72 @@ class _CollegeScreenState extends State<CollegeScreen> {
     );
   }
 
+  // ============================================================
+  // FILTER BUTTON
+  // ============================================================
+
   Widget _filterButton() {
-    final hasFilter = _selectedStateId != null || _selectedCourseId != null;
+    final hasFilter =
+        _selectedStateId != null ||
+        _selectedCourseId != null ||
+        _selectedType != 'All';
 
     return Padding(
       padding: const EdgeInsets.only(right: 15),
       child: Stack(
+        clipBehavior: Clip.none,
         children: [
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFE3E9E5)),
-            ),
-            child: IconButton(
-              onPressed: _openFilters,
-              icon: const Icon(Icons.tune_rounded, color: Color(0xFF4CAF50)),
+          Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: _openFilters,
+              borderRadius: BorderRadius.circular(9),
+              child: Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF7FAF9),
+                  borderRadius: BorderRadius.circular(9),
+                  border: Border.all(
+                    color: const Color(0xFFE3E9E5),
+                    width: 1,
+                  ),
+                ),
+                child: const Icon(
+                  Icons.tune_rounded,
+                  size: 19,
+                  color: Color(0xFF0B6E5D),
+                ),
+              ),
             ),
           ),
 
           if (hasFilter)
             Positioned(
-              right: 7,
-              top: 7,
+              right: -1,
+              top: -1,
               child: Container(
-                width: 8,
-                height: 8,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFE53935),
+                width: 7,
+                height: 7,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE53935),
                   shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Colors.white,
+                    width: 1.2,
+                  ),
                 ),
               ),
             ),
         ],
       ),
     );
+
   }
+
+  // ============================================================
+  // BODY
+  // ============================================================
 
   Widget _buildBody() {
     if (_isInitialLoading) {
@@ -287,11 +393,14 @@ class _CollegeScreenState extends State<CollegeScreen> {
 
     return RefreshIndicator(
       color: const Color(0xFF0B6E5D),
-      onRefresh: () => _loadColleges(refresh: true),
+      onRefresh: () {
+        return _loadColleges(refresh: true);
+      },
       child: Column(
         children: [
           _searchBar(),
           _resultHeader(),
+
           Expanded(
             child: _colleges.isEmpty
                 ? _emptyView()
@@ -307,12 +416,13 @@ class _CollegeScreenState extends State<CollegeScreen> {
                         return const CollegeSkeleton(single: true);
                       }
 
-
                       final college = _colleges[index];
 
                       return CollegeCard(
                         college: college,
-                        onTap: () => _openDetails(college),
+                        onTap: () {
+                          _openDetails(college);
+                        },
                       );
                     },
                   ),
@@ -322,9 +432,13 @@ class _CollegeScreenState extends State<CollegeScreen> {
     );
   }
 
+  // ============================================================
+  // SEARCH BAR
+  // ============================================================
+
   Widget _searchBar() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 5, 16, 10),
+      padding: const EdgeInsets.fromLTRB(15, 5, 15, 10),
       child: Container(
         height: 52,
         decoration: BoxDecoration(
@@ -338,10 +452,12 @@ class _CollegeScreenState extends State<CollegeScreen> {
           textInputAction: TextInputAction.search,
           decoration: InputDecoration(
             border: InputBorder.none,
+
             prefixIcon: const Icon(
               Icons.search_rounded,
               color: Color(0xFF69736D),
             ),
+
             suffixIcon: _searchController.text.isNotEmpty
                 ? IconButton(
                     onPressed: () {
@@ -356,8 +472,11 @@ class _CollegeScreenState extends State<CollegeScreen> {
                     icon: const Icon(Icons.close_rounded, size: 19),
                   )
                 : null,
+
             hintText: 'Search college, city or state',
+
             hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF9AA19D)),
+
             contentPadding: const EdgeInsets.symmetric(vertical: 16),
           ),
         ),
@@ -365,14 +484,22 @@ class _CollegeScreenState extends State<CollegeScreen> {
     );
   }
 
+  // ============================================================
+  // RESULT HEADER
+  // ============================================================
+
   Widget _resultHeader() {
-    final hasFilter = _selectedStateId != null || _selectedCourseId != null;
+    final hasFilter =
+        _selectedStateId != null ||
+        _selectedCourseId != null ||
+        _selectedType != 'All';
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
       child: Row(
         children: [
           Text(
+
             '${_colleges.length} Colleges',
             style: const TextStyle(
               fontSize: 13,
@@ -385,20 +512,13 @@ class _CollegeScreenState extends State<CollegeScreen> {
 
           if (hasFilter)
             GestureDetector(
-              onTap: () {
-                setState(() {
-                  _selectedStateId = null;
-                  _selectedCourseId = null;
-                });
-
-                _loadColleges();
-              },
+              onTap: _clearFilters,
               child: const Text(
                 'Clear filters',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFF4CAF50),
+                  color: Color(0xFFD33939),
                 ),
               ),
             ),
@@ -407,17 +527,24 @@ class _CollegeScreenState extends State<CollegeScreen> {
     );
   }
 
+  // ============================================================
+  // EMPTY VIEW
+  // ============================================================
+
   Widget _emptyView() {
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
         SizedBox(height: MediaQuery.of(context).size.height * .35),
+
         const Icon(
           Icons.account_balance_outlined,
           size: 58,
           color: Color(0xFFB8C0BA),
         ),
+
         const SizedBox(height: 14),
+
         const Center(
           child: Text(
             'No colleges found',
@@ -428,7 +555,9 @@ class _CollegeScreenState extends State<CollegeScreen> {
             ),
           ),
         ),
+
         const SizedBox(height: 6),
+
         const Center(
           child: Text(
             'Try another search or filter.',
@@ -438,6 +567,10 @@ class _CollegeScreenState extends State<CollegeScreen> {
       ],
     );
   }
+
+  // ============================================================
+  // ERROR VIEW
+  // ============================================================
 
   Widget _errorView() {
     return Center(
@@ -451,19 +584,25 @@ class _CollegeScreenState extends State<CollegeScreen> {
               size: 60,
               color: Color(0xFFB8C0BA),
             ),
+
             const SizedBox(height: 15),
+
             const Text(
               'Unable to load colleges',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
             ),
+
             const SizedBox(height: 7),
+
             Text(
               _errorMessage ?? 'Please try again.',
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 12, color: Color(0xFF777F79)),
             ),
+
             const SizedBox(height: 18),
+
             ElevatedButton.icon(
               onPressed: _loadColleges,
               icon: const Icon(Icons.refresh_rounded),

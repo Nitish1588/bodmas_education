@@ -7,6 +7,7 @@ import 'package:bodmas_education/notification/notification_screen.dart';
 import 'package:bodmas_education/profile/profile_screen.dart';
 import 'package:bodmas_education/service/service.dart';
 import 'package:flutter/material.dart';
+import '../college/screens/college_screen.dart';
 import '../floating_social_menu.dart';
 
 class MainMenu extends StatefulWidget {
@@ -31,10 +32,10 @@ class _MainMenuState extends State<MainMenu> {
   final List<Widget> screens = [
     HomeScreen(),
     ServicesScreen(),
+    NotificationScreen(),
     MeetingScreen(),
     CutOffScreen(),
-    EducationLoanScreen(),
-    NotificationScreen(),
+    CollegeScreen(),
     BlogScreen(),
     ProfileScreen(),
     //const Center(child: Text("Profile Screen")),
@@ -43,10 +44,10 @@ class _MainMenuState extends State<MainMenu> {
   final List<MenuItemModel> menuItems = [
     MenuItemModel(icon: Icons.home, label: "Home"),
     MenuItemModel(icon: Icons.miscellaneous_services, label: "Services"),
+    MenuItemModel(icon: Icons.notifications, label: "Notification"),
     MenuItemModel(icon: Icons.video_call, label: "121 session"),
     MenuItemModel(icon: Icons.school, label: "Cut-off"),
-    MenuItemModel(icon: Icons.cast_for_education, label: "Loan"),
-    MenuItemModel(icon: Icons.notifications, label: "Notification"),
+    MenuItemModel(icon: Icons.account_balance, label: "Colleges"),
     MenuItemModel(icon: Icons.article, label: "Blog"),
     MenuItemModel(icon: Icons.person, label: "Profile"),
   ];

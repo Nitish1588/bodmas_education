@@ -129,13 +129,13 @@ class _CollegeDetailScreenState extends State<CollegeDetailScreen> {
 
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 18, 16, 35),
+                padding: const EdgeInsets.fromLTRB(15, 15, 15, 25),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _quickInfo(college),
 
-                    const SizedBox(height: 22),
+                    const SizedBox(height: 20),
 
                     if (_hasAbout(college)) _about(college),
 

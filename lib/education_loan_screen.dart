@@ -29,6 +29,8 @@ class EducationLoanScreen extends StatelessWidget {
           ),
         ],
       ),
+
+      //so 
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),

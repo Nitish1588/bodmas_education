@@ -109,7 +109,7 @@ class MentorCard extends StatelessWidget {
                 Navigator.pushReplacement(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => const MainMenu(initialIndex: 2),
+                    builder: (_) => const MainMenu(initialIndex: 3),
                   ),
                 );
               },

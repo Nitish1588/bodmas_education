@@ -1,11 +1,15 @@
 import 'dart:async';
 import 'package:bodmas_education/event/event_screen.dart';
 import 'package:bodmas_education/home/carousel/premium_carousel_widget.dart';
-import 'package:bodmas_education/home/quick_blog_section.dart';
+import 'package:bodmas_education/home/blog/quick_blog_section.dart';
 import 'package:bodmas_education/home/quick_event.dart';
 import 'package:bodmas_education/home/quick_notification_widget.dart';
 import 'package:bodmas_education/notification/notification_screen.dart';
 import 'package:flutter/material.dart';
+import '../college/screens/college_screen.dart';
+import 'college_home_section.dart';
+import 'home_cutoff_card.dart';
+import 'home_services_section.dart';
 import '../mainmenu/main_menu.dart';
 import '../starts/services/update_service.dart';
 import 'carousel/carousel_model.dart';
@@ -91,13 +95,16 @@ class _HomeScreenState extends State<HomeScreen> {
                     Navigator.pushReplacement(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => const MainMenu(initialIndex: 5),
+                        builder: (_) => const MainMenu(initialIndex: 2),
                       ),
                     );
                   },
                 ),
+                const SizedBox(height: 40),
 
-                const SizedBox(height: 20),
+                HomeServicesSection(),
+
+                const SizedBox(height: 30),
 
                 QuickBlogSection(
                   onViewAll: () {
@@ -114,7 +121,22 @@ class _HomeScreenState extends State<HomeScreen> {
 
                 const MentorCard(),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 30),
+
+                CollegeHomeSection(
+                  onViewAll: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const CollegeScreen()),
+                    );
+                  },
+                ),
+
+                const SizedBox(height: 30),
+
+                const HomeCutoffCard(),
+
+                const SizedBox(height: 30),
                 QuickEventSection(
                   onViewAll: () {
                     Navigator.push(

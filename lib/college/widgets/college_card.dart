@@ -77,10 +77,10 @@ class CollegeCard extends StatelessWidget {
 
                           Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.location_on_rounded,
                                 size: 15,
-                                color: Color(0xFF4CAF50),
+                                color: Color(0xFF0B6E5D).withValues(alpha: 0.75),
                               ),
                               const SizedBox(width: 4),
                               Expanded(
@@ -138,35 +138,56 @@ class CollegeCard extends StatelessWidget {
 
                 const SizedBox(height: 13),
 
-                SizedBox(
-                  width: double.infinity,
-                  height: 43,
-                  child: ElevatedButton(
-                    onPressed: onTap,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF4CAF50),
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(13),
-                      ),
+                Container(
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF1F8F6),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: const Color(0xFF0B6E5D).withValues(alpha: 0.18),
+                      width: 1,
                     ),
-                    child: const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          'View College Details',
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
-                          ),
+                  ),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: onTap,
+                      borderRadius: BorderRadius.circular(14),
+                      splashColor: const Color(0xFF0B6E5D).withValues(alpha: 0.08),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Text(
+                              'View College Details',
+                              style: TextStyle(
+                                color: Color(0xFF0B6E5D),
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Container(
+                              width: 26,
+                              height: 26,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF0B6E5D).withValues(alpha: 0.10),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.arrow_forward_rounded,
+                                size: 15,
+                                color: Color(0xFF0B6E5D),
+                              ),
+                            ),
+                          ],
                         ),
-                        SizedBox(width: 7),
-                        Icon(Icons.arrow_forward_rounded, size: 17),
-                      ],
+                      ),
                     ),
                   ),
                 ),
+
               ],
             ),
           ),
@@ -302,7 +323,7 @@ class _InfoItem extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(icon, size: 16, color: const Color(0xFF4CAF50)),
+          Icon(icon, size: 16, color: const Color(0xFF0B6E5D).withValues(alpha: 0.75)),
           const SizedBox(width: 7),
           Expanded(
             child: Column(

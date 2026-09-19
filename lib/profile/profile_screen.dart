@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../college/screens/college_screen.dart';
 import '../cutoff/model/purchased_cutoff_model.dart';
 import '../cutoff/service/purchased_cutoff_service.dart';
 import '../cutoff/widgets/purchased_cutoff_card.dart';
@@ -1146,17 +1145,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
 
-              ElevatedButton(
-                onPressed: () async {
-                  debugPrint('🧪 TEST BUTTON PRESSED');
-
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const CollegeScreen()),
-                  );
-                },
-                child: const Text('Test Notification'),
-              ),
+              // ElevatedButton(
+              //   onPressed: () async {
+              //     debugPrint('🧪 TEST BUTTON PRESSED');
+              //
+              //     Navigator.push(
+              //       context,
+              //       MaterialPageRoute(builder: (_) => const CollegeScreen()),
+              //     );
+              //   },
+              //   child: const Text('Test'),
+              // ),
             ],
           ),
         ),

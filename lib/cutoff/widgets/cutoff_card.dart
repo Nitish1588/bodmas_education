@@ -38,7 +38,7 @@ class _CutoffCardState extends State<CutoffCard>
       final difference =
       DateTime.now().difference(createdDate);
 
-      return difference.inDays <= 30;
+      return difference.inDays <= 15;
 
     } catch (e) {
 

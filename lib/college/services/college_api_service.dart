@@ -10,7 +10,7 @@ import '../models/college_detail_model.dart';
 
 class CollegeApiException implements Exception {
   final String message;
-  static const bool useDummyData = false;
+
   CollegeApiException(this.message);
 
   @override
@@ -19,8 +19,8 @@ class CollegeApiException implements Exception {
 
 class CollegeListResponse {
   final List<CollegeModel> colleges;
-  final List<CollegeFilterModel> states;
-  final List<CollegeFilterModel> courses;
+  final List<CollegeStateFilter> states;
+  final List<CollegeCourseFilter> courses;
 
   final int currentPage;
   final int perPage;
@@ -54,62 +54,93 @@ class CollegeDetailResponse {
 
 class CollegeApiService {
   static final String _baseUrl = '${Env.baseUrlApi}/colleges';
+
   static const bool useDummyData = false;
+
+  // ============================================================
+  // COLLEGE LIST
+  // ============================================================
+
   Future<CollegeListResponse> getColleges({
     int page = 1,
     String? search,
     int? stateId,
     int? courseId,
+    String? type,
   }) async {
     try {
+      // ----------------------------------------------------------
+      // DUMMY DATA
+      // ----------------------------------------------------------
+
       if (useDummyData) {
         await Future.delayed(const Duration(milliseconds: 700));
 
         return CollegeListResponse(
           colleges: CollegeDummyData.colleges,
-          states: [
-            CollegeFilterModel(id: 11, name: 'Karnataka'),
-            CollegeFilterModel(id: 12, name: 'Kerala'),
-            CollegeFilterModel(id: 26, name: 'Uttar Pradesh'),
-            CollegeFilterModel(id: 33, name: 'Delhi (GGSIPU)'),
-            CollegeFilterModel(id: 21, name: 'Rajasthan'),
-          ],
-          courses: [
-            CollegeFilterModel(id: 1, name: 'MBBS'),
-            CollegeFilterModel(id: 2, name: 'BDS'),
-            CollegeFilterModel(id: 15, name: 'MD/MS'),
-            CollegeFilterModel(id: 16, name: 'MDS'),
-          ],
+          states: const [],
+          courses: const [],
           currentPage: 1,
-          perPage: 6,
+          perPage: CollegeDummyData.colleges.length,
           hasMorePages: false,
         );
       }
-      final queryParameters = <String, String>{'page': '$page'};
+
+      // ----------------------------------------------------------
+      // QUERY PARAMETERS
+      // ----------------------------------------------------------
+
+      final queryParameters = <String, String>{'page': page.toString()};
 
       if (search != null && search.trim().isNotEmpty) {
         queryParameters['search'] = search.trim();
       }
 
       if (stateId != null) {
-        queryParameters['state_id'] = '$stateId';
+        queryParameters['state_id'] = stateId.toString();
       }
 
       if (courseId != null) {
-        queryParameters['course_id'] = '$courseId';
+        queryParameters['course_id'] = courseId.toString();
       }
+
+      if (type != null &&
+          type.trim().isNotEmpty &&
+          type.trim().toLowerCase() != 'all') {
+        queryParameters['type'] = type.trim();
+      }
+
+      // ----------------------------------------------------------
+      // BUILD URL
+      // ----------------------------------------------------------
 
       final uri = Uri.parse(_baseUrl).replace(queryParameters: queryParameters);
 
+      // Debug ke liye useful
+      // ignore: avoid_print
+      print('College API URL: $uri');
+
+      // ----------------------------------------------------------
+      // API REQUEST
+      // ----------------------------------------------------------
+
       final response = await http
-          .get(uri, headers: {'Accept': 'application/json'})
+          .get(uri, headers: const {'Accept': 'application/json'})
           .timeout(const Duration(seconds: 20));
+
+      // ----------------------------------------------------------
+      // STATUS CHECK
+      // ----------------------------------------------------------
 
       if (response.statusCode < 200 || response.statusCode >= 300) {
         throw CollegeApiException(
           'Unable to load colleges (${response.statusCode})',
         );
       }
+
+      // ----------------------------------------------------------
+      // JSON DECODE
+      // ----------------------------------------------------------
 
       final decoded = jsonDecode(response.body);
 
@@ -123,70 +154,125 @@ class CollegeApiService {
         );
       }
 
+      // ----------------------------------------------------------
+      // DATA
+      // ----------------------------------------------------------
+
       final data = decoded['data'];
 
       if (data is! Map) {
         throw CollegeApiException('College data is missing.');
       }
 
-      final collegesJson = data['colleges'];
+      final dataMap = Map<String, dynamic>.from(data);
+
+      // ==========================================================
+      // COLLEGES
+      // ==========================================================
 
       final colleges = <CollegeModel>[];
+
+      final collegesJson = dataMap['colleges'];
 
       if (collegesJson is List) {
         for (final item in collegesJson) {
           if (item is Map) {
-            colleges.add(
-              CollegeModel.fromJson(Map<String, dynamic>.from(item)),
-            );
+            try {
+              colleges.add(
+                CollegeModel.fromJson(Map<String, dynamic>.from(item)),
+              );
+            } catch (_) {
+              // Invalid single college ko skip karenge.
+            }
           }
         }
       }
 
-      final filters = data['filters'];
+      // ==========================================================
+      // FILTERS
+      // ==========================================================
 
-      final states = <CollegeFilterModel>[];
-      final courses = <CollegeFilterModel>[];
+      final states = <CollegeStateFilter>[];
+      final courses = <CollegeCourseFilter>[];
+
+      final filters = dataMap['filters'];
 
       if (filters is Map) {
-        final statesJson = filters['states'];
+        final filtersMap = Map<String, dynamic>.from(filters);
+
+        // --------------------------------------------------------
+        // STATES
+        // --------------------------------------------------------
+
+        final statesJson = filtersMap['states'];
 
         if (statesJson is List) {
           for (final item in statesJson) {
             if (item is Map) {
-              states.add(
-                CollegeFilterModel.fromJson(Map<String, dynamic>.from(item)),
-              );
+              try {
+                final state = CollegeStateFilter.fromJson(
+                  Map<String, dynamic>.from(item),
+                );
+
+                if (state.id != 0 && state.name.trim().isNotEmpty) {
+                  states.add(state);
+                }
+              } catch (_) {
+                // Invalid state ko skip karenge.
+              }
             }
           }
         }
 
-        final coursesJson = filters['courses'];
+        // --------------------------------------------------------
+        // COURSES
+        // --------------------------------------------------------
+
+        final coursesJson = filtersMap['courses'];
 
         if (coursesJson is List) {
           for (final item in coursesJson) {
             if (item is Map) {
-              courses.add(
-                CollegeFilterModel.fromJson(Map<String, dynamic>.from(item)),
-              );
+              try {
+                final course = CollegeCourseFilter.fromJson(
+                  Map<String, dynamic>.from(item),
+                );
+
+                if (course.id != 0 && course.title.trim().isNotEmpty) {
+                  courses.add(course);
+                }
+              } catch (_) {
+                // Invalid course ko skip karenge.
+              }
             }
           }
         }
       }
 
-      final pagination = data['pagination'];
+      // ==========================================================
+      // PAGINATION
+      // ==========================================================
+
+      final pagination = dataMap['pagination'];
 
       int currentPage = page;
       int perPage = colleges.length;
       bool hasMorePages = false;
 
       if (pagination is Map) {
-        currentPage = int.tryParse('${pagination['current_page']}') ?? page;
+        final paginationMap = Map<String, dynamic>.from(pagination);
 
-        perPage = int.tryParse('${pagination['per_page']}') ?? colleges.length;
+        currentPage = int.tryParse('${paginationMap['current_page']}') ?? page;
 
-        hasMorePages = pagination['has_more_pages'] == true;
+        perPage =
+            int.tryParse('${paginationMap['per_page']}') ?? colleges.length;
+
+        hasMorePages = paginationMap['has_more_pages'] == true;
       }
+
+      // ==========================================================
+      // RETURN
+      // ==========================================================
 
       return CollegeListResponse(
         colleges: colleges,
@@ -198,13 +284,23 @@ class CollegeApiService {
       );
     } on CollegeApiException {
       rethrow;
-    } catch (e) {
+    } on FormatException {
+      throw CollegeApiException('Invalid data received from server.');
+    } catch (_) {
       throw CollegeApiException('Something went wrong while loading colleges.');
     }
   }
 
+  // ============================================================
+  // COLLEGE DETAILS
+  // ============================================================
+
   Future<CollegeDetailResponse> getCollegeDetails(String slug) async {
     try {
+      // ----------------------------------------------------------
+      // DUMMY DATA
+      // ----------------------------------------------------------
+
       if (useDummyData) {
         await Future.delayed(const Duration(milliseconds: 500));
 
@@ -216,17 +312,34 @@ class CollegeApiService {
 
         return data;
       }
+
+      // ----------------------------------------------------------
+      // DETAIL URL
+      // ----------------------------------------------------------
+
       final uri = Uri.parse('$_baseUrl/${Uri.encodeComponent(slug)}');
 
+      // ----------------------------------------------------------
+      // API REQUEST
+      // ----------------------------------------------------------
+
       final response = await http
-          .get(uri, headers: {'Accept': 'application/json'})
+          .get(uri, headers: const {'Accept': 'application/json'})
           .timeout(const Duration(seconds: 20));
+
+      // ----------------------------------------------------------
+      // STATUS
+      // ----------------------------------------------------------
 
       if (response.statusCode < 200 || response.statusCode >= 300) {
         throw CollegeApiException(
           'Unable to load college details (${response.statusCode})',
         );
       }
+
+      // ----------------------------------------------------------
+      // DECODE
+      // ----------------------------------------------------------
 
       final decoded = jsonDecode(response.body);
 
@@ -248,7 +361,15 @@ class CollegeApiService {
 
       final dataMap = Map<String, dynamic>.from(data);
 
+      // ==========================================================
+      // COLLEGE
+      // ==========================================================
+
       final college = CollegeModel.fromJson(dataMap);
+
+      // ==========================================================
+      // COURSES
+      // ==========================================================
 
       final collegeCourses = <CollegeCourseModel>[];
 
@@ -257,12 +378,20 @@ class CollegeApiService {
       if (coursesJson is List) {
         for (final item in coursesJson) {
           if (item is Map) {
-            collegeCourses.add(
-              CollegeCourseModel.fromJson(Map<String, dynamic>.from(item)),
-            );
+            try {
+              collegeCourses.add(
+                CollegeCourseModel.fromJson(Map<String, dynamic>.from(item)),
+              );
+            } catch (_) {
+              // Invalid course skip.
+            }
           }
         }
       }
+
+      // ==========================================================
+      // FEES
+      // ==========================================================
 
       final fees = <CollegeFeeModel>[];
 
@@ -271,10 +400,18 @@ class CollegeApiService {
       if (feesJson is List) {
         for (final item in feesJson) {
           if (item is Map) {
-            fees.add(CollegeFeeModel(Map<String, dynamic>.from(item)));
+            try {
+              fees.add(CollegeFeeModel(Map<String, dynamic>.from(item)));
+            } catch (_) {
+              // Invalid fee skip.
+            }
           }
         }
       }
+
+      // ==========================================================
+      // SEATS
+      // ==========================================================
 
       final seats = <CollegeSeatModel>[];
 
@@ -283,10 +420,18 @@ class CollegeApiService {
       if (seatsJson is List) {
         for (final item in seatsJson) {
           if (item is Map) {
-            seats.add(CollegeSeatModel(Map<String, dynamic>.from(item)));
+            try {
+              seats.add(CollegeSeatModel(Map<String, dynamic>.from(item)));
+            } catch (_) {
+              // Invalid seat skip.
+            }
           }
         }
       }
+
+      // ==========================================================
+      // COUNSELLINGS
+      // ==========================================================
 
       final counsellings = <CollegeCounsellingModel>[];
 
@@ -295,12 +440,20 @@ class CollegeApiService {
       if (counsellingJson is List) {
         for (final item in counsellingJson) {
           if (item is Map) {
-            counsellings.add(
-              CollegeCounsellingModel(Map<String, dynamic>.from(item)),
-            );
+            try {
+              counsellings.add(
+                CollegeCounsellingModel(Map<String, dynamic>.from(item)),
+              );
+            } catch (_) {
+              // Invalid counselling skip.
+            }
           }
         }
       }
+
+      // ==========================================================
+      // RETURN
+      // ==========================================================
 
       return CollegeDetailResponse(
         college: college,
@@ -311,7 +464,9 @@ class CollegeApiService {
       );
     } on CollegeApiException {
       rethrow;
-    } catch (e) {
+    } on FormatException {
+      throw CollegeApiException('Invalid data received from server.');
+    } catch (_) {
       throw CollegeApiException(
         'Something went wrong while loading college details.',
       );
