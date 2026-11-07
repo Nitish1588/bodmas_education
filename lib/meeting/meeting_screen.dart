@@ -43,7 +43,7 @@ class MeetingScreen extends StatelessWidget {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(12),
                     child: Image.asset(
-                      'assets/images/profile/ashok_kumar.jpg', // change path if needed
+                      'assets/images/profile/ashok_kumar.webp', // change path if needed
                       width: double.infinity,
                       height: 200,
                       fit: BoxFit.cover,

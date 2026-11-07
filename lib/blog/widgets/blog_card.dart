@@ -35,6 +35,16 @@ class BlogCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             /// BLOG IMAGE
+            // ClipRRect(
+            //   borderRadius: BorderRadius.circular(6),
+            //   child: Image.network(
+            //     "https://bodmaseducation.com/images/feature/${blog["feature_image"]}",
+            //     height: 80,
+            //     width: double.infinity,
+            //     fit: BoxFit.cover,
+            //   ),
+            // ),
+
             ClipRRect(
               borderRadius: BorderRadius.circular(6),
               child: Image.network(
@@ -42,6 +52,43 @@ class BlogCard extends StatelessWidget {
                 height: 80,
                 width: double.infinity,
                 fit: BoxFit.cover,
+
+                // 1. Loading ke samay placeholder (Shimmer ya Loader)
+                loadingBuilder: (context, child, loadingProgress) {
+                  if (loadingProgress == null) return child;
+                  return Container(
+                    height: 80,
+                    width: double.infinity,
+                    color: Colors.grey[300], // Background color jab tak load ho raha ho
+                    child: const Center(
+                      child: SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    ),
+                  );
+                },
+
+                // 2. Image NA HONE par ya error aane par placeholder
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    height: 80,
+                    width: double.infinity,
+                    color: Colors.grey[200], // Placeholder box color
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.image, color: Colors.grey[500], size: 28),
+                        const SizedBox(height: 4),
+                        Text(
+                          "No Image Available",
+                          style: TextStyle(color: Colors.grey[600], fontSize: 11),
+                        ),
+                      ],
+                    ),
+                  );
+                },
               ),
             ),
 

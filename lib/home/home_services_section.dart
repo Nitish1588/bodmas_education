@@ -6,7 +6,7 @@ import '../cutoff/cut_off.dart';
 import '../education_loan_screen.dart';
 import '../meeting/meeting_screen.dart';
 import '../notification/notification_screen.dart';
-import '../service/service.dart';
+import '../service/service_screen.dart';
 import '../widgets/customwebview_screen.dart';
 
 class HomeServicesSection extends StatelessWidget {

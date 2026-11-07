@@ -80,7 +80,7 @@ class _QuickBlogSectionState extends State<QuickBlogSection> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      "Latest News",
+                      "Blog & Article",
                       style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w800,
@@ -89,7 +89,7 @@ class _QuickBlogSectionState extends State<QuickBlogSection> {
                     ),
                     SizedBox(height: 2),
                     Text(
-                      "Latest updates & education news",
+                      "Latest updates & education Blogs",
                       style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
                     ),
                   ],

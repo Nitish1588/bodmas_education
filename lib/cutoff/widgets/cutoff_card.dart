@@ -190,36 +190,36 @@ class _CutoffCardState extends State<CutoffCard>
 
 
               /// PRICE BADGE
-              Positioned(
-                top: 12,
-                right: 12,
-
-                child: Container(
-                  padding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: Color(0xFFEAF8F5),
-                    borderRadius: BorderRadius.circular(20),
-
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.08),
-                        blurRadius: 8,
-                      ),
-                    ],
-                  ),
-
-                  child: Text(
-                    "ONLY ₹${widget.cutoff.salePrice}",
-
-                    style: const TextStyle(
-
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13,
-                    ),
-                  ),
-                ),
-              ),
+              // Positioned(
+              //   top: 12,
+              //   right: 12,
+              //
+              //   child: Container(
+              //     padding:
+              //     const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              //     decoration: BoxDecoration(
+              //       color: Color(0xFFEAF8F5),
+              //       borderRadius: BorderRadius.circular(20),
+              //
+              //       boxShadow: [
+              //         BoxShadow(
+              //           color: Colors.black.withValues(alpha: 0.08),
+              //           blurRadius: 8,
+              //         ),
+              //       ],
+              //     ),
+              //
+              //     child: Text(
+              //       "ONLY ₹${widget.cutoff.salePrice}",
+              //
+              //       style: const TextStyle(
+              //
+              //         fontWeight: FontWeight.bold,
+              //         fontSize: 13,
+              //       ),
+              //     ),
+              //   ),
+              // ),
 
               /// NEW BADGE
               if (isNew)

@@ -17,21 +17,42 @@ class _GetStartedState extends State<GetStarted> {
   // Images and their corresponding text
   final List<Map<String, String>> sliderItems = [
     {
-      "image": "assets/images/get_1.png",
-      "title": "Welcome to Bodmas Education",
-      "description": "Your go-to app for all your learning needs",
+      "image": "assets/images/get_1.webp",
+      "title": "India’s No.1 Counsellor",
+      "description": "Expert guidance for your academic journey",
     },
     {
-      "image": "assets/images/get_2.png",
-      "title": "Structured Content",
+      "image": "assets/images/get_2.webp",
+      "title": "Medical Admissions",
       "description":
-          "Access study material that is structured to help you succeed",
+          "Find the right medical college for your career",
     },
     {
-      "image": "assets/images/get_3.png",
-      "title": "It's all about communication",
-      "description": "Stay connected 24x7 directly using our app",
+      "image": "assets/images/get_3.webp",
+      "title": "Engineering Admissions",
+      "description": "Explore the right colleges, courses & opportunities",
     },
+    {
+      "image": "assets/images/get_4.webp",
+      "title": "Law & Management",
+      "description": "Discover leading colleges and career opportunities",
+    },
+    {
+      "image": "assets/images/get_6.webp",
+      "title": "Study Abroad",
+      "description": "Explore global universities and study opportunities",
+    },
+    {
+      "image": "assets/images/get_5.webp",
+      "title": "Education Loan",
+      "description": "Get guidance to finance your education",
+    },
+    {
+      "image": "assets/images/get_7.webp",
+      "title": "Bodmas Academy",
+      "description": "Learn, prepare and build your future",
+    },
+
   ];
 
   @override
@@ -120,18 +141,18 @@ class _GetStartedState extends State<GetStarted> {
 
                                   /// IMAGE CARD
                                   Container(
-                                    height: 370,
+                                    height: 400,
                                     decoration: BoxDecoration(
-                                      color: Colors.white,
+                                      //color: Colors.white,
                                       borderRadius: BorderRadius.circular(24),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: const Color(0xFF2D8C7C)
-                                              .withValues(alpha: .10),
-                                          blurRadius: 20,
-                                          offset: const Offset(0, 10),
-                                        ),
-                                      ],
+                                      // boxShadow: [
+                                      //   BoxShadow(
+                                      //     color: const Color(0xFF2D8C7C)
+                                      //         .withValues(alpha: .10),
+                                      //     blurRadius: 20,
+                                      //     offset: const Offset(0, 10),
+                                      //   ),
+                                      // ],
                                     ),
                                     child: ClipRRect(
                                       borderRadius: BorderRadius.circular(24),
@@ -149,18 +170,18 @@ class _GetStartedState extends State<GetStarted> {
                                     sliderItems[index]["title"]!,
                                     textAlign: TextAlign.center,
                                     style: const TextStyle(
-                                      fontSize: 24,
+                                      fontSize: 22,
                                       fontWeight: FontWeight.bold,
                                       color: Color(0xFF2D8C7C),
                                     ),
                                   ),
 
-                                  const SizedBox(height: 10),
+                                  const SizedBox(height: 7),
 
                                   /// DESCRIPTION
                                   Padding(
                                     padding: const EdgeInsets.symmetric(
-                                      horizontal: 18,
+                                      horizontal: 15,
                                     ),
                                     child: Text(
                                       sliderItems[index]["description"]!,

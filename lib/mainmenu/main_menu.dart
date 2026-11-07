@@ -1,14 +1,15 @@
 import 'package:bodmas_education/blog/blog_screen.dart';
 import 'package:bodmas_education/cutoff/cut_off.dart';
-import 'package:bodmas_education/education_loan_screen.dart';
 import 'package:bodmas_education/home/home_screen.dart';
 import 'package:bodmas_education/meeting/meeting_screen.dart';
 import 'package:bodmas_education/notification/notification_screen.dart';
 import 'package:bodmas_education/profile/profile_screen.dart';
-import 'package:bodmas_education/service/service.dart';
+import 'package:bodmas_education/service/service_screen.dart';
 import 'package:flutter/material.dart';
 import '../college/screens/college_screen.dart';
 import '../floating_social_menu.dart';
+import '../login/services/session.dart';
+import '../profile/widgets/profile_completion_checker.dart';
 
 class MainMenu extends StatefulWidget {
   final int initialIndex;
@@ -26,9 +27,27 @@ class _MainMenuState extends State<MainMenu> {
   void initState() {
     super.initState();
     selectedIndex = widget.initialIndex;
-
   }
+  Future<void> _checkCollegeProfile() async {
+    final token = await Session.getToken();
 
+    if (token == null || token.isEmpty) {
+      return;
+    }
+
+    await ProfileCompletionChecker.checkAndShowPopup(
+      context,
+      token,
+      onCompleteProfile: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const ProfileScreen(),
+          ),
+        );
+      },
+    );
+  }
   final List<Widget> screens = [
     HomeScreen(),
     ServicesScreen(),
@@ -76,11 +95,17 @@ class _MainMenuState extends State<MainMenu> {
         bottomNavigationBar: CustomNavBar(
           selectedIndex: selectedIndex,
           items: menuItems,
-          onTap: (index) {
+          onTap: (index) async {
             setState(() {
               selectedIndex = index;
             });
+
+            // College tab
+            if (index == 5) {
+              await _checkCollegeProfile();
+            }
           },
+
         ),
       ),
     );

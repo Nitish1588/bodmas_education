@@ -156,7 +156,7 @@ class _OTPScreenState extends State<OTPScreen> {
 
       var me = await AuthService.getMe(token);
 
-      if (me != null) {
+      if (me != null && me["student"] != null) {
         await Session.saveUser(me["student"]);
       }
 
@@ -185,7 +185,9 @@ class _OTPScreenState extends State<OTPScreen> {
         isScrollControlled: true,
         isDismissible: false,
         enableDrag: false,
-        builder: (_) => UserInfoSheet(phone: widget.phone),
+        builder: (_) => UserInfoSheet(
+          phone: widget.phone,
+        ),
       );
     }
   }

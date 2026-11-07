@@ -1,5 +1,7 @@
+import 'package:bodmas_education/college_fee/screens/pg_college_finder_screen.dart';
 import 'package:bodmas_education/counsellingguidance/counsellingguidance_screen.dart';
 import 'package:bodmas_education/cutoff/cut_off.dart';
+import 'package:bodmas_education/education_loan/education_loan_eligibility_screen.dart';
 import 'package:bodmas_education/education_loan_screen.dart';
 import 'package:bodmas_education/meeting/meeting_screen.dart';
 import 'package:bodmas_education/notification/notification_screen.dart';
@@ -50,6 +52,13 @@ class ServicesScreen extends StatelessWidget {
       screen: const CollegeScreen(),
     ),
     ServiceModel(
+      title: "College Fee Calculator",
+      icon: Icons.school_rounded, // College aur education ko represent karne ke liye
+      color: const Color(0xFFEA580C), // Indigo color (Jo professional aur academic vibe deta hai)
+      screen: const PgCollegeFinderScreen(), // Aapki calculation screen ka naam
+    ),
+
+    ServiceModel(
       title: "Student Portal",
       icon: Icons.dashboard_rounded, // Ya Icons.person_pin_rounded
       color: const Color(0xFFEC4899), // Pink
@@ -85,6 +94,14 @@ class ServicesScreen extends StatelessWidget {
       color: const Color(0xFF0EA5E9), // Sky Blue
       screen: const EducationLoanScreen(),
     ),
+
+    ServiceModel(
+      title: "Loan Eligibility",
+      icon: Icons.assignment_turned_in_rounded, // Eligibility check ka official look dene ke liye
+      color: const Color(0xFF10B981), // Emerald Green (Jo approval aur financial health ko reflect karta hai)
+      screen: const EducationLoanEligibilityScreen(), // Aapki eligibility check screen ka naam
+    ),
+
 
   ];
 

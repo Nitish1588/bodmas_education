@@ -1,17 +1,22 @@
+import 'package:bodmas_education/profile/widgets/complete_profile_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:intl/intl.dart';
 import '../cutoff/model/purchased_cutoff_model.dart';
 import '../cutoff/service/purchased_cutoff_service.dart';
 import '../cutoff/widgets/purchased_cutoff_card.dart';
 import '../login/login_screen.dart';
 import '../login/services/auth_service.dart';
 import '../login/services/session.dart';
-import '../notification-service.dart';
+import '../services/notification_service.dart';
 import '../notification/notification_screen.dart';
 import '../widgets/app_snackbar.dart';
 import 'booking/booked_model.dart';
 import 'booking/booking_controller.dart';
-import 'package:intl/intl.dart';
+import 'dashboard/screen/payment_history_screen.dart';
+import 'dashboard/screen/dashboard/premium_services_screen.dart';
+import 'dashboard/screen/required_documents_screen.dart';
+import 'dashboard/screen/terms_conditions_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -21,23 +26,125 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  // ============================================================
+  // CONTROLLERS
+  // ============================================================
+
   final BookingController bookingController = BookingController();
+
+  // ============================================================
+  // PROFILE / BOOKING / PURCHASE DATA
+  // ============================================================
+
   List<BookingModel> bookings = [];
-  bool isLoading = true;
   List<PurchasedCutoffModel> purchasedCutoffs = [];
 
+  // ============================================================
+  // LOADING STATES
+  // ============================================================
+
+  bool isLoading = true;
   bool isCutoffLoading = true;
+  bool isAgreeTermsLoading = true;
+
+  // User's terms/profile completion status
+  bool? agreeTerms;
+
+  // ============================================================
+  // LIFECYCLE
+  // ============================================================
 
   @override
   void initState() {
     super.initState();
+
+    // Load all profile-related data when screen opens.
     loadBookings();
     loadPurchasedCutoffs();
+    loadProfileStatus();
   }
 
+  // ============================================================
+  // PROFILE STATUS
+  // ============================================================
+
+  /// Fetches the logged-in user's profile status.
+  ///
+  /// Used to determine whether the "Complete Your Profile"
+  /// card should be displayed.
+  Future<void> loadProfileStatus() async {
+    try {
+      final token = await Session.getToken();
+
+      if (token == null) return;
+
+      final response = await AuthService.getMe(token);
+
+      if (response != null && response["status"] == true) {
+        final student = response["student"];
+
+        if (student is Map<String, dynamic>) {
+          if (!mounted) return;
+
+          setState(() {
+            agreeTerms = student["agree_terms"] as bool?;
+          });
+        }
+      }
+    } catch (e) {
+      debugPrint("PROFILE STATUS ERROR: $e");
+    } finally {
+      if (!mounted) return;
+
+      setState(() {
+        isAgreeTermsLoading = false;
+      });
+    }
+  }
+
+  // ============================================================
+  // USER INITIALS
+  // ============================================================
+
+  /// Generates initials from the user's name.
+  ///
+  /// Examples:
+  /// "Rahul Kumar" -> RK
+  /// "Rahul"       -> RA
+  /// "R"           -> R
+  /// Empty         -> U
+  String _getInitials(dynamic value) {
+    final name = value?.toString().trim() ?? "";
+
+    if (name.isEmpty) {
+      return "U";
+    }
+
+    final words = name.split(RegExp(r'\s+'));
+
+    if (words.length >= 2) {
+      final first = words[0].isNotEmpty ? words[0][0] : "";
+      final last = words[1].isNotEmpty ? words[1][0] : "";
+
+      return "$first$last".toUpperCase();
+    }
+
+    if (name.length == 1) {
+      return name.toUpperCase();
+    }
+
+    return name.substring(0, 2).toUpperCase();
+  }
+
+  // ============================================================
+  // OPEN GOOGLE MAP
+  // ============================================================
+
+  /// Opens the given location in Google Maps.
   Future<void> openMap(String location) async {
     final Uri url = Uri.parse(
-      'https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(location)}',
+      'https://www.google.com/maps/search/?api=1'
+      '&query=${Uri.encodeComponent(location)}',
     );
 
     if (await canLaunchUrl(url)) {
@@ -45,21 +152,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  // ============================================================
+  // LOAD BOOKINGS
+  // ============================================================
+
+  /// Fetches user's booked meetings.
+  ///
+  /// Also schedules a notification reminder for future meetings.
   Future<void> loadBookings() async {
-    setState(() {
-      isLoading = true;
-    });
+    if (mounted) {
+      setState(() {
+        isLoading = true;
+      });
+    }
 
     try {
       bookings = await bookingController.getBookings();
 
-      for (var booking in bookings) {
-        /// Meeting datetime
-        DateTime meetingDateTime = DateFormat(
+      // Schedule reminders only for future meetings.
+      for (final booking in bookings) {
+        final meetingDateTime = DateFormat(
           "yyyy-MM-dd hh:mm a",
         ).parse("${booking.date} ${booking.time}");
 
-        /// Past meetings skip
         if (meetingDateTime.isAfter(DateTime.now())) {
           await NotificationService.scheduleMeetingReminder(
             id: booking.id,
@@ -69,14 +184,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
         }
       }
     } catch (e) {
-      print("LOAD ERROR: $e");
-    }
+      debugPrint("LOAD BOOKINGS ERROR: $e");
+    } finally {
+      if (!mounted) return;
 
-    setState(() {
-      isLoading = false;
-    });
+      setState(() {
+        isLoading = false;
+      });
+    }
   }
 
+  // ============================================================
+  // LOAD PURCHASED CUTOFFS
+  // ============================================================
+
+  /// Fetches all premium cutoff purchases of the logged-in user.
   Future<void> loadPurchasedCutoffs() async {
     try {
       final token = await Session.getToken();
@@ -87,32 +209,89 @@ class _ProfileScreenState extends State<ProfileScreen> {
         token: token,
       );
 
+      if (!mounted) return;
+
       setState(() {
         purchasedCutoffs = data;
       });
     } catch (e) {
-      debugPrint(e.toString());
+      debugPrint("LOAD PURCHASED CUTOFF ERROR: $e");
     } finally {
+      if (!mounted) return;
+
       setState(() {
         isCutoffLoading = false;
       });
     }
   }
 
-  Widget buildViewTile(String label, String value, IconData icon) {
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: Icon(icon, color: Colors.blue),
-      title: Text(label),
-      subtitle: Text(value),
+  Widget _profileOption(
+    BuildContext context, {
+    required String title,
+    required IconData icon,
+    required Widget screen,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: const Color(0xFFE8EEE8)),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: () {
+          Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+          child: Row(
+            children: [
+              Container(
+                height: 34,
+                width: 34,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEAF7EB),
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                child: Icon(icon, size: 18, color: const Color(0xFF0B6E5D)),
+              ),
+
+              const SizedBox(width: 11),
+
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF263238),
+                  ),
+                ),
+              ),
+
+              const Icon(
+                Icons.chevron_right_rounded,
+                size: 20,
+                color: Color(0xFF9EAAA3),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
-  /// Purchase Tile UI
-  Widget buildBookingCard(BookingModel item) {
-    final isOnline = item.type.toLowerCase() == "online";
+  // ============================================================
+  // BOOKING CARD
+  // ============================================================
 
-    Color statusColor = item.status.toLowerCase() == "confirmed"
+  /// Builds a single booking/meeting card.
+  Widget buildBookingCard(BookingModel item) {
+    final bool isOnline = item.type.toLowerCase() == "online";
+
+    // Determine status color.
+    final Color statusColor = item.status.toLowerCase() == "confirmed"
         ? const Color(0xFF16A34A)
         : item.status.toLowerCase() == "pending"
         ? const Color(0xFFF59E0B)
@@ -128,7 +307,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           end: Alignment.bottomRight,
           colors: [Color(0xFFFFFFFF), Color(0xFFF5FCFA), Color(0xFFEAF8F5)],
         ),
-        border: Border.all(color: Color(0xFFD7EEE8)),
+        border: Border.all(color: const Color(0xFFD7EEE8)),
         boxShadow: [
           BoxShadow(
             color: const Color(0xFF2D8C7C).withValues(alpha: .08),
@@ -140,10 +319,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ///================ HEADER =================
+          // ------------------------------------------------------
+          // BOOKING HEADER
+          // ------------------------------------------------------
           Row(
             children: [
-              /// COURSE ICON
+              // Course icon
               Container(
                 padding: const EdgeInsets.all(11),
                 decoration: BoxDecoration(
@@ -169,7 +350,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
               const SizedBox(width: 14),
 
-              /// TITLE
+              // Course title and booking date
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -220,7 +401,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
 
-              /// STATUS
+              // Booking status
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
@@ -246,7 +427,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
           const SizedBox(height: 18),
 
-          ///================ TIME & TYPE =================
+          // ------------------------------------------------------
+          // MEETING TIME & TYPE
+          // ------------------------------------------------------
           Row(
             children: [
               Expanded(
@@ -267,7 +450,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         size: 17,
                         color: Color(0xFF2D8C7C),
                       ),
+
                       const SizedBox(width: 6),
+
                       Expanded(
                         child: Text(
                           "${item.date} • ${item.time}",
@@ -287,6 +472,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
               const SizedBox(width: 10),
 
+              // Online / Offline badge
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 14,
@@ -308,7 +494,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       color: Colors.white,
                       size: 16,
                     ),
+
                     const SizedBox(width: 5),
+
                     Text(
                       item.type,
                       style: const TextStyle(
@@ -323,7 +511,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ],
           ),
 
-          ///================ LOCATION =================
+          // ------------------------------------------------------
+          // OFFLINE MEETING LOCATION
+          // ------------------------------------------------------
           if (!isOnline) ...[
             const SizedBox(height: 14),
 
@@ -337,7 +527,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: Row(
                 children: [
                   const Icon(Icons.place_rounded, color: Color(0xFFF59E0B)),
+
                   const SizedBox(width: 8),
+
                   Expanded(
                     child: InkWell(
                       onTap: () => openMap('28°35\'55.4"N 77°20\'37.4"E'),
@@ -358,7 +550,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ],
 
-          ///================ JOIN BUTTON =================
+          // ------------------------------------------------------
+          // JOIN ONLINE MEETING
+          // ------------------------------------------------------
           if (item.zoomLink != null && item.zoomLink!.trim().isNotEmpty) ...[
             const SizedBox(height: 18),
 
@@ -413,7 +607,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           color: Colors.white,
                           size: 18,
                         ),
+
                         SizedBox(width: 6),
+
                         Text(
                           "Join",
                           style: TextStyle(
@@ -433,19 +629,267 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Future<void> _refreshData() async {
-    setState(() {
-      isLoading = true;
-      isCutoffLoading = true;
-    });
+  // ============================================================
+  // REFRESH ALL DATA
+  // ============================================================
 
-    await Future.wait([loadBookings(), loadPurchasedCutoffs()]);
+  /// Refreshes bookings, purchased cutoffs and profile status.
+  Future<void> _refreshData() async {
+    if (mounted) {
+      setState(() {
+        isLoading = true;
+        isCutoffLoading = true;
+        isAgreeTermsLoading = true;
+      });
+    }
+
+    await Future.wait([
+      loadBookings(),
+      loadPurchasedCutoffs(),
+      loadProfileStatus(),
+    ]);
   }
+
+  // ============================================================
+  // COMPLETE PROFILE CARD
+  // ============================================================
+
+  /// Shows the profile completion prompt when terms are not agreed.
+  Widget _buildCompleteProfileCard() {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 15),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFFEAF7EA), Colors.white],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: const Color(0xFF4CAF50).withValues(alpha: 0.15),
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            height: 52,
+            width: 52,
+            decoration: BoxDecoration(
+              color: const Color(0xFFF2C14E).withValues(alpha: 0.20),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: const Icon(
+              Icons.person_add_alt_1_rounded,
+              color: Color(0xFF2E7D32),
+              size: 27,
+            ),
+          ),
+
+          const SizedBox(width: 14),
+
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Complete Your Profile',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF1F2937),
+                  ),
+                ),
+
+                SizedBox(height: 5),
+
+                Text(
+                  'Add your details and personalize your notifications.',
+                  style: TextStyle(
+                    fontSize: 12,
+                    height: 1.4,
+                    color: Color(0xFF6B7280),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(width: 8),
+
+          IconButton(
+            onPressed: () {
+              CompleteProfileSheet.show(
+                context: context,
+                token: Session.token ?? '',
+              );
+            },
+            style: IconButton.styleFrom(
+              backgroundColor: const Color(0xFF4CAF50),
+              foregroundColor: Colors.white,
+            ),
+            icon: const Icon(Icons.arrow_forward_rounded, size: 20),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ============================================================
+  // HELP BOTTOM SHEET
+  // ============================================================
+
+  /// Displays technical and counselling support options.
+  void _showHelpSheet() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.white,
+      isScrollControlled: false,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        return SafeArea(
+          child: Material(
+            color: Colors.white,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(height: 10),
+
+                // Bottom sheet drag handle
+                Container(
+                  width: 45,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade300,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                const Text(
+                  "How can we help?",
+                  style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
+                ),
+
+                const SizedBox(height: 18),
+
+                // Technical support
+                ListTile(
+                  leading: CircleAvatar(
+                    radius: 22,
+                    backgroundColor: Colors.green.shade50,
+                    child: const Icon(
+                      Icons.build_outlined,
+                      color: Colors.green,
+                    ),
+                  ),
+                  title: const Text(
+                    "Technical Issue",
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: const Text("App, Login, Payment, Bug etc."),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                  onTap: () async {
+                    Navigator.pop(context);
+
+                    final Uri url = Uri.parse(
+                      "https://wa.me/919205328795"
+                      "?text=${Uri.encodeComponent("Hi, I need help regarding a technical issue.")}",
+                    );
+
+                    await launchUrl(url, mode: LaunchMode.externalApplication);
+                  },
+                ),
+
+                const Divider(height: 1),
+
+                // Counselling support
+                ListTile(
+                  leading: CircleAvatar(
+                    radius: 22,
+                    backgroundColor: Colors.blue.shade50,
+                    child: const Icon(
+                      Icons.school_outlined,
+                      color: Colors.blue,
+                    ),
+                  ),
+                  title: const Text(
+                    "Counselling Issue",
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: const Text("Admission, Courses & Career Guidance"),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                  onTap: () async {
+                    Navigator.pop(context);
+
+                    final Uri url = Uri.parse(
+                      "https://wa.me/919311209952"
+                      "?text=${Uri.encodeComponent("Hi, I need counselling regarding admission/courses.")}",
+                    );
+
+                    await launchUrl(url, mode: LaunchMode.externalApplication);
+                  },
+                ),
+
+                const SizedBox(height: 16),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  // ============================================================
+  // LOGOUT
+  // ============================================================
+
+  /// Logs out the user and clears local session.
+  Future<void> _logout() async {
+    try {
+      final token = await Session.getToken();
+
+      if (token != null) {
+        await AuthService.logout(token);
+      }
+
+      // Clear all locally stored session data.
+      await Session.clear();
+
+      if (!mounted) return;
+
+      AppSnackBar.show(
+        context,
+        message: "Log-Out Successfully",
+        type: SnackBarType.success,
+      );
+
+      // Navigate to login and remove previous routes.
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => const LoginScreen()),
+        (route) => false,
+      );
+    } catch (e) {
+      debugPrint("LOGOUT ERROR: $e");
+    }
+  }
+
+  // ============================================================
+  // BUILD
+  // ============================================================
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAF9),
+
+      // ----------------------------------------------------------
+      // APP BAR
+      // ----------------------------------------------------------
       appBar: AppBar(
         title: const Text("Profile"),
         actions: [
@@ -462,6 +906,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ],
       ),
+
+      // ----------------------------------------------------------
+      // MAIN CONTENT
+      // ----------------------------------------------------------
       body: RefreshIndicator(
         color: const Color(0xFF0B6E5D),
         onRefresh: _refreshData,
@@ -470,7 +918,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           padding: const EdgeInsets.all(16),
           child: Column(
             children: [
-              /// 🔥 Top Card
+              // ==================================================
+              // PROFILE HEADER CARD
+              // ==================================================
               Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
@@ -494,6 +944,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 child: Row(
                   children: [
+                    // User profile image / initials
                     Container(
                       padding: const EdgeInsets.all(3),
                       decoration: BoxDecoration(
@@ -522,10 +973,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     .toString()
                                     .isEmpty
                             ? Text(
-                                (Session.user?["name"] ?? "U")
-                                    .toString()
-                                    .substring(0, 2)
-                                    .toUpperCase(),
+                                _getInitials(Session.user?["name"]),
                                 style: const TextStyle(
                                   fontSize: 26,
                                   fontWeight: FontWeight.bold,
@@ -538,10 +986,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                     const SizedBox(width: 18),
 
+                    // User information
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          // Name
                           Text(
                             Session.user?["name"] ?? "",
                             style: const TextStyle(
@@ -553,6 +1003,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                           const SizedBox(height: 8),
 
+                          // Mobile number
                           Row(
                             children: [
                               const Icon(
@@ -573,8 +1024,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ],
                           ),
 
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 4),
 
+                          // Email
                           Row(
                             children: [
                               const Icon(
@@ -596,6 +1048,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               ),
                             ],
                           ),
+
+                          const SizedBox(height: 4),
+
+                          // Course
+                          if ((Session.user?["course_type"]?["name"]
+                                      ?.toString() ??
+                                  "")
+                              .isNotEmpty)
+                            Row(
+                              children: [
+                                const Icon(
+                                  Icons.school_rounded,
+                                  color: Colors.white,
+                                  size: 17,
+                                ),
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: Text(
+                                    Session.user?["course_type"]?["name"]
+                                            ?.toString() ??
+                                        "",
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                         ],
                       ),
                     ),
@@ -603,82 +1084,47 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
 
-              /// 🔥 Details Section
-              if ((Session.user?["address"] ?? "").toString().isNotEmpty ||
-                  (Session.user?["gender"] ?? "").toString().isNotEmpty ||
-                  (Session.user?["dob"] ?? "").toString().isNotEmpty)
-                Container(
-                  margin: const EdgeInsets.only(top: 15),
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Colors.black12,
-                        blurRadius: 10,
-                        offset: Offset(0, 4),
-                      ),
-                    ],
+              // ==================================================
+              // COMPLETE PROFILE
+              // ==================================================
+              if (agreeTerms != true) _buildCompleteProfileCard(),
+              _buildCompleteProfileCard(),
+              const SizedBox(height: 8),
+              Column(
+                children: [
+                  _profileOption(
+                    context,
+                    title: 'Profile Services',
+                    icon: Icons.workspace_premium_outlined,
+                    screen: const PremiumServicesScreen(),
                   ),
-                  child: Column(
-                    children: [
-                      if ((Session.user?["address"] ?? "")
-                          .toString()
-                          .isNotEmpty)
-                        buildViewTile(
-                          "Address",
-                          Session.user?["address"],
-                          Icons.location_on,
-                        ),
 
-                      if ((Session.user?["gender"] ?? "").toString().isNotEmpty)
-                        buildViewTile(
-                          "About",
-                          Session.user?["gender"],
-                          Icons.info,
-                        ),
-
-                      if ((Session.user?["dob"] ?? "").toString().isNotEmpty)
-                        buildViewTile(
-                          "DOB",
-                          Session.user?["dob"],
-                          Icons.calendar_today,
-                        ),
-                    ],
+                  _profileOption(
+                    context,
+                    title: 'Documents',
+                    icon: Icons.description_outlined,
+                    screen: const RequiredDocumentsScreen(),
                   ),
-                ),
 
-              // const SizedBox(height: 16),
-              //   Container(
-              //     padding: const EdgeInsets.all(16),
-              //     decoration: BoxDecoration(
-              //       color: Colors.white,
-              //       borderRadius: BorderRadius.circular(16),
-              //       boxShadow: const [
-              //         BoxShadow(
-              //           color: Colors.black12,
-              //           blurRadius: 10,
-              //           offset: Offset(0, 4),
-              //         )
-              //       ],
-              //     ),
-              //     child: Column(
-              //       children: [
-              //
-              //           buildViewTile("Address", Session.user?["address"]?? "Not Available"  , Icons.location_on,),
-              //
-              //
-              //           buildViewTile("About",Session.user?["gender"] ?? "Not Available",Icons.info,),
-              //
-              //
-              //           buildViewTile("DOB",Session.user?["dob"] ?? "Not Available",Icons.calendar_today,),
-              //       ],
-              //     ),
-              //   ),
-              const SizedBox(height: 20),
+                  _profileOption(
+                    context,
+                    title: 'Payments',
+                    icon: Icons.receipt_long_outlined,
+                    screen: const PaymentHistoryScreen(),
+                  ),
+                  _profileOption(
+                    context,
+                    title: 'Terms',
+                    icon: Icons.gavel_outlined,
+                    screen: const TermsConditionsScreen(),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 15),
 
-              /// My Purchases Section
+              // ==================================================
+              // MY PURCHASES
+              // ==================================================
               Container(
                 height: 420,
                 padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
@@ -693,7 +1139,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       Color(0xFFEAF8F5),
                     ],
                   ),
-                  border: Border.all(color: Color(0xFFD7EEE8)),
+                  border: Border.all(color: const Color(0xFFD7EEE8)),
                   boxShadow: [
                     BoxShadow(
                       color: const Color(0xFF2D8C7C).withValues(alpha: .08),
@@ -707,7 +1153,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      ///================ HEADER =================
+                      // ------------------------------------------------
+                      // PURCHASE HEADER
+                      // ------------------------------------------------
                       Row(
                         children: [
                           Container(
@@ -749,9 +1197,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     color: Color(0xFF1E293B),
                                   ),
                                 ),
-
                                 SizedBox(height: 4),
-
                                 Text(
                                   "Meetings & Premium Cutoffs",
                                   style: TextStyle(
@@ -767,7 +1213,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                       const SizedBox(height: 18),
 
-                      ///================ TABS =================
+                      // ------------------------------------------------
+                      // PURCHASE TABS
+                      // ------------------------------------------------
                       Container(
                         height: 56,
                         padding: const EdgeInsets.all(5),
@@ -802,6 +1250,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ),
 
                           labelColor: Colors.white,
+
                           unselectedLabelColor: const Color(0xFF64748B),
 
                           labelStyle: const TextStyle(
@@ -820,7 +1269,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 ],
                               ),
                             ),
-
                             Tab(
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
@@ -838,11 +1286,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                       ),
 
-                      ///================ TAB VIEWS =================
+                      // ------------------------------------------------
+                      // TAB CONTENT
+                      // ------------------------------------------------
                       Expanded(
                         child: TabBarView(
                           children: [
-                            ///================ MEETINGS =================
+                            // ==========================================
+                            // MEETINGS TAB
+                            // ==========================================
                             isLoading
                                 ? const Center(
                                     child: CircularProgressIndicator(
@@ -886,7 +1338,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     ),
                                   ),
 
-                            ///================ CUTOFFS =================
+                            // ==========================================
+                            // CUTOFFS TAB
+                            // ==========================================
                             isCutoffLoading
                                 ? const Center(
                                     child: CircularProgressIndicator(
@@ -942,149 +1396,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
               ),
+
               const SizedBox(height: 16),
 
-              // const SizedBox(height: 15),
-
-              /// Help & Privacy
+              // ==================================================
+              // HELP & PRIVACY
+              // ==================================================
               Card(
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Column(
                   children: [
+                    // Help
                     ListTile(
                       leading: const Icon(Icons.help_outline),
                       title: const Text("Help"),
-                      onTap: () {
-                        showModalBottomSheet(
-                          context: context,
-                          backgroundColor: Colors.white,
-                          isScrollControlled: false,
-                          shape: const RoundedRectangleBorder(
-                            borderRadius: BorderRadius.vertical(
-                              top: Radius.circular(24),
-                            ),
-                          ),
-                          builder: (context) {
-                            return SafeArea(
-                              child: Material(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.vertical(
-                                  top: Radius.circular(24),
-                                ),
-
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const SizedBox(height: 10),
-
-                                    // Drag Handle
-                                    Container(
-                                      width: 45,
-                                      height: 5,
-                                      decoration: BoxDecoration(
-                                        color: Colors.grey.shade300,
-                                        borderRadius: BorderRadius.circular(20),
-                                      ),
-                                    ),
-
-                                    const SizedBox(height: 16),
-
-                                    const Text(
-                                      "How can we help?",
-                                      style: TextStyle(
-                                        fontSize: 19,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-
-                                    const SizedBox(height: 18),
-
-                                    ListTile(
-                                      leading: CircleAvatar(
-                                        radius: 22,
-                                        backgroundColor: Colors.green.shade50,
-                                        child: const Icon(
-                                          Icons.build_outlined,
-                                          color: Colors.green,
-                                        ),
-                                      ),
-                                      title: const Text(
-                                        "Technical Issue",
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                      subtitle: const Text(
-                                        "App, Login, Payment, Bug etc.",
-                                      ),
-                                      trailing: const Icon(
-                                        Icons.arrow_forward_ios,
-                                        size: 16,
-                                      ),
-                                      onTap: () async {
-                                        Navigator.pop(context);
-
-                                        final Uri url = Uri.parse(
-                                          "https://wa.me/919205328795?text=${Uri.encodeComponent("Hi, I need help regarding a technical issue.")}",
-                                        );
-
-                                        await launchUrl(
-                                          url,
-                                          mode: LaunchMode.externalApplication,
-                                        );
-                                      },
-                                    ),
-
-                                    const Divider(height: 1),
-
-                                    ListTile(
-                                      leading: CircleAvatar(
-                                        radius: 22,
-                                        backgroundColor: Colors.blue.shade50,
-                                        child: const Icon(
-                                          Icons.school_outlined,
-                                          color: Colors.blue,
-                                        ),
-                                      ),
-                                      title: const Text(
-                                        "Counselling Issue",
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                      subtitle: const Text(
-                                        "Admission, Courses & Career Guidance",
-                                      ),
-                                      trailing: const Icon(
-                                        Icons.arrow_forward_ios,
-                                        size: 16,
-                                      ),
-                                      onTap: () async {
-                                        Navigator.pop(context);
-
-                                        final Uri url = Uri.parse(
-                                          "https://wa.me/919311209952?text=${Uri.encodeComponent("Hi, I need counselling regarding admission/courses.")}",
-                                        );
-
-                                        await launchUrl(
-                                          url,
-                                          mode: LaunchMode.externalApplication,
-                                        );
-                                      },
-                                    ),
-
-                                    const SizedBox(height: 16),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
-                        );
-                      },
+                      onTap: _showHelpSheet,
                     ),
+
                     const Divider(height: 1),
+
+                    // Privacy policy
                     ListTile(
                       leading: const Icon(Icons.privacy_tip_outlined),
                       title: const Text("Privacy Policy"),
@@ -1092,10 +1425,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         final Uri url = Uri.parse(
                           "https://bodmaseducation.com/privacy-policy",
                         );
+
                         await launchUrl(url);
                       },
                     ),
+
                     const Divider(height: 1),
+
+                    // Terms and conditions
                     ListTile(
                       leading: const Icon(Icons.description_outlined),
                       title: const Text("Terms & Conditions"),
@@ -1103,39 +1440,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         final Uri url = Uri.parse(
                           "https://bodmaseducation.com/terms-conditions",
                         );
+
                         await launchUrl(url);
                       },
                     ),
                   ],
                 ),
               ),
+
               const SizedBox(height: 15),
 
-              /// Logout Button
+              // ==================================================
+              // LOGOUT BUTTON
+              // ==================================================
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: () async {
-                    String? token = await Session.getToken();
-
-                    if (token != null) {
-                      await AuthService.logout(token);
-                    }
-
-                    await Session.clear(); // 🔥 VERY IMPORTANT
-
-                    AppSnackBar.show(
-                      context,
-                      message: "Log-Out Successfully",
-                      type: SnackBarType.success,
-                    );
-
-                    Navigator.pushAndRemoveUntil(
-                      context,
-                      MaterialPageRoute(builder: (_) => const LoginScreen()),
-                      (route) => false,
-                    );
-                  },
+                  onPressed: _logout,
                   style: ElevatedButton.styleFrom(
                     foregroundColor: Colors.white,
                     backgroundColor: Colors.red,
@@ -1144,18 +1465,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   child: const Text("Logout"),
                 ),
               ),
-
-              // ElevatedButton(
-              //   onPressed: () async {
-              //     debugPrint('🧪 TEST BUTTON PRESSED');
-              //
-              //     Navigator.push(
-              //       context,
-              //       MaterialPageRoute(builder: (_) => const CollegeScreen()),
-              //     );
-              //   },
-              //   child: const Text('Test'),
+              // SizedBox(
+              //   width: double.infinity,
+              //   child: ElevatedButton(
+              //     onPressed: () {
+              //       Navigator.push(
+              //         context,
+              //         MaterialPageRoute(
+              //           builder: (_) => const EducationLoanEligibilityScreen(),
+              //         ),
+              //       );
+              //     },
+              //     style: ElevatedButton.styleFrom(
+              //       foregroundColor: Colors.white,
+              //       backgroundColor: Colors.red,
+              //       padding: const EdgeInsets.symmetric(vertical: 14),
+              //     ),
+              //     child: const Text("test"),
+              //   ),
               // ),
+              //
             ],
           ),
         ),

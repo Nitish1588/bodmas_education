@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../widgets/app_dropdown.dart';
 import '../models/college_filter_model.dart';
 
 class CollegeFilterSheet extends StatefulWidget {
@@ -34,7 +35,6 @@ class _CollegeFilterSheetState extends State<CollegeFilterSheet> {
   static const Color textDark = Color(0xFF29332E);
   static const Color textMedium = Color(0xFF68736D);
   static const Color textLight = Color(0xFF98A19C);
-  static const Color border = Color(0xFFE2E9E5);
 
   // ============================================================
   // STATE
@@ -139,7 +139,7 @@ class _CollegeFilterSheetState extends State<CollegeFilterSheet> {
 
                       const SizedBox(height: 8),
 
-                      _expandableFilter(
+                      AppDropdown(
                         title: 'State',
                         icon: Icons.location_on_rounded,
                         selectedText: _selectedStateText(),
@@ -160,7 +160,7 @@ class _CollegeFilterSheetState extends State<CollegeFilterSheet> {
 
                       const SizedBox(height: 8),
 
-                      _expandableFilter(
+                      AppDropdown(
                         title: 'Course',
                         icon: Icons.school_rounded,
                         selectedText: _selectedCourseText(),
@@ -402,152 +402,6 @@ class _CollegeFilterSheetState extends State<CollegeFilterSheet> {
             ),
           );
         }).toList(),
-      ),
-    );
-  }
-
-  // ============================================================
-  // EXPANDABLE FILTER
-  // ============================================================
-
-  Widget _expandableFilter({
-    required String title,
-    required IconData icon,
-    required String selectedText,
-    required bool selected,
-    required bool expanded,
-    required VoidCallback onTap,
-    required Widget child,
-  }) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeOut,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(13),
-        border: Border.all(
-          color: selected
-              ? primary.withValues(alpha: .30)
-              : border,
-          width: 1,
-        ),
-        boxShadow: expanded
-            ? [
-          BoxShadow(
-            color: primary.withValues(alpha: .035),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ]
-            : null,
-      ),
-      child: Column(
-        children: [
-          Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: onTap,
-              borderRadius: BorderRadius.circular(13),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 10,
-                ),
-                child: Row(
-                  children: [
-                    // Icon
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      width: 34,
-                      height: 34,
-                      decoration: BoxDecoration(
-                        color: selected
-                            ? primaryLight
-                            : const Color(0xFFF4F6F5),
-                        borderRadius: BorderRadius.circular(9),
-                      ),
-                      child: Icon(
-                        icon,
-                        size: 17,
-                        color: selected
-                            ? primary
-                            : const Color(0xFF7C8580),
-                      ),
-                    ),
-
-                    const SizedBox(width: 10),
-
-                    // Text
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            title,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: textDark,
-                            ),
-                          ),
-
-                          const SizedBox(height: 2),
-
-                          Text(
-                            selected
-                                ? selectedText
-                                : 'Select $title',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: selected
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                              color: selected
-                                  ? primary
-                                  : textLight,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    // Arrow
-                    AnimatedRotation(
-                      turns: expanded ? .5 : 0,
-                      duration: const Duration(milliseconds: 180),
-                      child: const Icon(
-                        Icons.keyboard_arrow_down_rounded,
-                        size: 21,
-                        color: Color(0xFF7B847E),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          AnimatedCrossFade(
-            firstChild: const SizedBox(
-              width: double.infinity,
-            ),
-            secondChild: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                10,
-                0,
-                10,
-                10,
-              ),
-              child: child,
-            ),
-            crossFadeState: expanded
-                ? CrossFadeState.showSecond
-                : CrossFadeState.showFirst,
-            duration: const Duration(milliseconds: 180),
-          ),
-        ],
       ),
     );
   }

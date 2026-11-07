@@ -1,7 +1,5 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
-
 import '../models/college_filter_model.dart';
 import '../models/college_model.dart';
 import '../services/college_api_service.dart';
@@ -67,7 +65,6 @@ class _CollegeScreenState extends State<CollegeScreen> {
 
     super.dispose();
   }
-
   // ============================================================
   // LOAD COLLEGES
   // ============================================================
@@ -336,10 +333,7 @@ class _CollegeScreenState extends State<CollegeScreen> {
                 decoration: BoxDecoration(
                   color: const Color(0xFFF7FAF9),
                   borderRadius: BorderRadius.circular(9),
-                  border: Border.all(
-                    color: const Color(0xFFE3E9E5),
-                    width: 1,
-                  ),
+                  border: Border.all(color: const Color(0xFFE3E9E5), width: 1),
                 ),
                 child: const Icon(
                   Icons.tune_rounded,
@@ -360,17 +354,13 @@ class _CollegeScreenState extends State<CollegeScreen> {
                 decoration: BoxDecoration(
                   color: const Color(0xFFE53935),
                   shape: BoxShape.circle,
-                  border: Border.all(
-                    color: Colors.white,
-                    width: 1.2,
-                  ),
+                  border: Border.all(color: Colors.white, width: 1.2),
                 ),
               ),
             ),
         ],
       ),
     );
-
   }
 
   // ============================================================
@@ -499,7 +489,6 @@ class _CollegeScreenState extends State<CollegeScreen> {
       child: Row(
         children: [
           Text(
-
             '${_colleges.length} Colleges',
             style: const TextStyle(
               fontSize: 13,
