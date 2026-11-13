@@ -48,32 +48,30 @@ Widget dropdownField({
   required String label,
   required String? value,
   required List<String> items,
+  List<String>? values,
   required Function(String?) onChanged,
 }) {
   return DropdownButtonFormField<String>(
     isExpanded: true,
     initialValue: value,
     iconEnabledColor: const Color(0xFF2D8C7C),
-    menuMaxHeight: 250, // 👈 dropdown list height control
-    //itemHeight: 50,     // 👈 compact items
-
+    menuMaxHeight: 250,
     dropdownColor: Colors.white,
     elevation: 3,
     borderRadius: BorderRadius.circular(10),
 
-    items: items.map((e) {
-      return DropdownMenuItem(
-        value: e,
+    items: List.generate(items.length, (index) {
+      return DropdownMenuItem<String>(
+        value: values != null ? values[index] : items[index],
         child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
           alignment: Alignment.centerLeft,
           child: Text(
-            e,
+            items[index],
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontWeight: FontWeight.w400, // no bold
-             // fontSize: 14,
+            style: const TextStyle(
+              fontWeight: FontWeight.w400,
               color: Color(0xFF333333),
             ),
           ),
@@ -85,25 +83,29 @@ Widget dropdownField({
 
     decoration: InputDecoration(
       labelText: label,
-      labelStyle: TextStyle(color: Color(0xFF333333)),
-
-      isDense: true, // 👈 compact height
-
-      contentPadding:
-      EdgeInsets.symmetric(vertical: 15, horizontal: 15),
-
+      labelStyle: const TextStyle(color: Color(0xFF333333)),
+      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(
+        vertical: 15,
+        horizontal: 15,
+      ),
       filled: true,
       fillColor: const Color(0xFFF6FAF9),
-
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide(color: Color(0xFF333333), width: 2),
+        borderSide: const BorderSide(
+          color: Color(0xFF333333),
+          width: 2,
+        ),
       ),
-
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide(color: Color(0xFF2D8C7C), width: 2),
+        borderSide: const BorderSide(
+          color: Color(0xFF2D8C7C),
+          width: 2,
+        ),
       ),
     ),
   );
+
 }

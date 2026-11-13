@@ -7,7 +7,6 @@ import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../model/notification_model.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:cross_file/cross_file.dart';
 
 class NotificationCard extends StatefulWidget {
   final NotificationModel notification;

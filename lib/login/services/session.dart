@@ -1,91 +1,94 @@
+
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class Session {
-
   static String? token;
   static Map<String, dynamic>? user;
 
-  /// =========================
-  /// SAVE TOKEN
-  /// =========================
-  static Future<void> saveToken(String t) async {
-    final pref = await SharedPreferences.getInstance();
+  // SAVE TOKEN
+  static Future<void> saveToken(String value) async {
+    final prefs = await SharedPreferences.getInstance();
+    final cleanToken = value.trim();
 
-    await pref.setString("token", t);
+    if (cleanToken.isEmpty) {
+      throw Exception('Cannot save an empty token.');
+    }
 
-    token = t;
+    await prefs.setString('token', cleanToken);
+    token = cleanToken;
+
+    print('SESSION: Token saved successfully.');
   }
 
-  /// =========================
-  /// GET TOKEN
-  /// =========================
+  // GET LATEST TOKEN
   static Future<String?> getToken() async {
-    final pref = await SharedPreferences.getInstance();
+    final prefs = await SharedPreferences.getInstance();
+    final savedToken = prefs.getString('token');
 
-    token = pref.getString("token");
+    token = savedToken?.trim();
+
+    if (token == null || token!.isEmpty) {
+      token = null;
+      return null;
+    }
 
     return token;
   }
 
-  /// =========================
-  /// SAVE USER
-  /// =========================
-  static Future<void> saveUser(Map<String, dynamic>? u) async {
+  // SAVE USER
+  static Future<void> saveUser(Map<String, dynamic>? value) async {
+    if (value == null) return;
 
-    if (u == null) return;
+    final prefs = await SharedPreferences.getInstance();
 
-    final pref = await SharedPreferences.getInstance();
+    await prefs.setString('user', jsonEncode(value));
+    user = value;
 
-    await pref.setString("user", jsonEncode(u));
-
-    user = u;
-
-    print("USER SAVED");
-    print(user);
+    print('SESSION: User saved successfully.');
   }
 
-  /// =========================
-  /// GET USER
-  /// =========================
+  // GET USER
   static Future<Map<String, dynamic>?> getUser() async {
+    final prefs = await SharedPreferences.getInstance();
+    final userData = prefs.getString('user');
 
-    final pref = await SharedPreferences.getInstance();
-
-    String? userData = pref.getString("user");
-
-    if (userData != null) {
-
-      /// STRING -> MAP
-      user = jsonDecode(userData);
-
-      return user;
+    if (userData == null || userData.isEmpty) {
+      user = null;
+      return null;
     }
 
-    return null;
+    try {
+      final decoded = jsonDecode(userData);
+
+      if (decoded is Map) {
+        user = Map<String, dynamic>.from(decoded);
+        return user;
+      }
+
+      return null;
+    } catch (e) {
+      print('SESSION USER PARSE ERROR: $e');
+      return null;
+    }
   }
 
-  /// =========================
-  /// CHECK LOGIN
-  /// =========================
+  // CHECK LOGIN
   static Future<bool> isLogin() async {
-
-    String? t = await getToken();
-
-    return t != null;
+    final currentToken = await getToken();
+    return currentToken != null && currentToken.isNotEmpty;
   }
 
-  /// =========================
-  /// CLEAR SESSION
-  /// =========================
+  // CLEAR SESSION
   static Future<void> clear() async {
+    final prefs = await SharedPreferences.getInstance();
 
-    final pref = await SharedPreferences.getInstance();
-
-    await pref.remove("token");
-    await pref.remove("user");
+    await prefs.remove('token');
+    await prefs.remove('user');
 
     token = null;
     user = null;
+
+    print('SESSION: Cleared successfully.');
   }
 }

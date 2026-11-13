@@ -6,183 +6,137 @@ import '../login/services/session.dart';
 import '../profile/models/dashboard_service_model.dart';
 
 class StudentDashboardService {
+  static String get _baseUrl =>
+      Env.baseUrl.replaceAll(RegExp(r'/$'), '');
+
+  static Future<Map<String, String>> _authorizedHeaders({
+    bool jsonContent = false,
+  }) async {
+    final token = await Session.getToken();
+
+    if (token == null || token.isEmpty) {
+      throw Exception('Session expired. Please login again.');
+    }
+
+    return {
+      'Accept': 'application/json',
+      if (jsonContent) 'Content-Type': 'application/json',
+      'Authorization': 'Bearer $token',
+    };
+  }
+
+  static Map<String, dynamic> _decodeResponse(
+      http.Response response,
+      ) {
+    if (response.statusCode == 401) {
+      throw Exception('Session expired. Please login again.');
+    }
+
+    try {
+      final decoded = jsonDecode(response.body);
+
+      if (decoded is Map<String, dynamic>) {
+        return decoded;
+      }
+
+      throw Exception('Invalid server response.');
+    } on FormatException {
+      throw Exception('Invalid server response.');
+    }
+  }
+
+
   static Future<StudentDashboard> getDashboard() async {
     try {
-      final token = await Session.getToken();
-
-      if (token == null || token.isEmpty) {
-        throw Exception('Session expired. Please login again.');
-      }
-
-      final baseUrl = Env.baseUrl.replaceAll(
-        RegExp(r'/$'),
-        '',
-      );
-
-      final uri = Uri.parse(
-        '$baseUrl/student/dashboard',
-      );
-
       final response = await http.get(
-        uri,
-        headers: {
-          'Accept': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
+        Uri.parse('$_baseUrl/student/dashboard'),
+        headers: await _authorizedHeaders(),
       );
 
-      final Map<String, dynamic> responseData =
-      jsonDecode(response.body);
+      final responseData = _decodeResponse(response);
 
-      if (response.statusCode == 200) {
-        final dashboard = StudentDashboard.fromJson(
-          responseData,
-        );
-
-        if (!dashboard.status) {
-          throw Exception(
-            dashboard.message.isNotEmpty
-                ? dashboard.message
-                : 'Unable to load dashboard.',
-          );
-        }
-
-        return dashboard;
-      }
-
-      if (response.statusCode == 401) {
-        throw Exception(
-          'Session expired. Please login again.',
-        );
+      if (response.statusCode == 200 &&
+          responseData['status'] == true) {
+        return StudentDashboard.fromJson(responseData);
       }
 
       throw Exception(
         responseData['message']?.toString() ??
-            'Something went wrong. Please try again.',
+            'Unable to load dashboard.',
       );
-    } catch (e) {
-      if (e is FormatException) {
-        throw Exception('Invalid response received from server.');
-      }
-
-      if (e is http.ClientException) {
-        throw Exception('Please check your internet connection.');
-      }
-
-      rethrow;
+    } on http.ClientException {
+      throw Exception('Please check your internet connection.');
     }
   }
+
+
+
 
 
   // --------------------------------------------------
   // GET: PARTICULAR SERVICE BY SLUG
   // --------------------------------------------------
 
+
   static Future<StudentServiceDetail> getServiceDetails(
       String slug,
       ) async {
     try {
-      final token = await Session.getToken();
-
-      if (token == null || token.isEmpty) {
-        throw Exception('Session expired. Please login again.');
-      }
-
-      final baseUrl = Env.baseUrl.replaceAll(
-        RegExp(r'/$'),
-        '',
-      );
-
       final uri = Uri.parse(
-        '$baseUrl/student/services/${Uri.encodeComponent(slug)}',
+        '$_baseUrl/student/services/${Uri.encodeComponent(slug)}',
       );
 
       final response = await http.get(
         uri,
-        headers: {
-          'Accept': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
+        headers: await _authorizedHeaders(),
       );
 
-      final Map<String, dynamic> responseData =
-      jsonDecode(response.body);
+      final responseData = _decodeResponse(response);
 
       if (response.statusCode == 200 &&
           responseData['status'] == true) {
         return StudentServiceDetail.fromJson(responseData);
       }
 
-      if (response.statusCode == 401) {
-        throw Exception('Session expired. Please login again.');
-      }
-
       throw Exception(
         responseData['message']?.toString() ??
             'Unable to load service details.',
       );
-    } on FormatException {
-      throw Exception('Invalid server response.');
     } on http.ClientException {
       throw Exception('Please check your internet connection.');
     }
   }
 
+
   // --------------------------------------------------
   // POST: APPLY COUPON
   // --------------------------------------------------
+
 
   static Future<CouponApplyResult> applyCoupon({
     required int serviceId,
     required String couponCode,
   }) async {
     try {
-      final token = await Session.getToken();
-
-      if (token == null || token.isEmpty) {
-        throw Exception('Session expired. Please login again.');
-      }
-
-      final baseUrl = Env.baseUrl.replaceAll(
-        RegExp(r'/$'),
-        '',
-      );
-
-      final uri = Uri.parse(
-        '$baseUrl/student/coupon/apply',
-      );
-
       final response = await http.post(
-        uri,
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
+        Uri.parse('$_baseUrl/student/coupon/apply'),
+        headers: await _authorizedHeaders(jsonContent: true),
         body: jsonEncode({
           'service_id': serviceId,
           'coupon_code': couponCode.trim(),
         }),
       );
 
-      final Map<String, dynamic> responseData =
-      jsonDecode(response.body);
+      final result = _decodeResponse(response);
 
       if (response.statusCode == 200 &&
-          responseData['status'] == true) {
-        return CouponApplyResult.fromJson(responseData);
-      }
-
-      if (response.statusCode == 401) {
-        throw Exception('Session expired. Please login again.');
+          result['status'] == true) {
+        return CouponApplyResult.fromJson(result);
       }
 
       throw Exception(
-        responseData['message']?.toString() ??
-            'Unable to apply coupon.',
+        result['message']?.toString() ?? 'Unable to apply coupon.',
       );
-    } on FormatException {
-      throw Exception('Invalid server response.');
     } on http.ClientException {
       throw Exception('Please check your internet connection.');
     }
@@ -193,25 +147,14 @@ class StudentDashboardService {
   // CREATE PAYMENT ORDER
   // --------------------------------------------------
 
+
   static Future<CreatePaymentOrder> createPaymentOrder({
     required int serviceId,
     String? couponCode,
   }) async {
-    final token = await Session.getToken();
-
-    if (token == null || token.isEmpty) {
-      throw Exception('Session expired. Please login again.');
-    }
-
-    final baseUrl = Env.baseUrl.replaceAll(RegExp(r'/$'), '');
-
     final response = await http.post(
-      Uri.parse('$baseUrl/student/payment/create-order'),
-      headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token',
-      },
+      Uri.parse('$_baseUrl/student/payment/create-order'),
+      headers: await _authorizedHeaders(jsonContent: true),
       body: jsonEncode({
         'service_id': serviceId,
         'coupon_code': couponCode?.trim().isNotEmpty == true
@@ -220,7 +163,7 @@ class StudentDashboardService {
       }),
     );
 
-    final result = jsonDecode(response.body);
+    final result = _decodeResponse(response);
 
     if (response.statusCode == 200 &&
         result['status'] == true) {
@@ -228,7 +171,8 @@ class StudentDashboardService {
     }
 
     throw Exception(
-      result['message'] ?? 'Unable to create payment order.',
+      result['message']?.toString() ??
+          'Unable to create payment order.',
     );
   }
 
@@ -236,27 +180,16 @@ class StudentDashboardService {
   // VERIFY RAZORPAY PAYMENT
   // --------------------------------------------------
 
+
   static Future<bool> verifyPayment({
     required int serviceId,
     required String razorpayOrderId,
     required String razorpayPaymentId,
     required String razorpaySignature,
   }) async {
-    final token = await Session.getToken();
-
-    if (token == null || token.isEmpty) {
-      throw Exception('Session expired. Please login again.');
-    }
-
-    final baseUrl = Env.baseUrl.replaceAll(RegExp(r'/$'), '');
-
     final response = await http.post(
-      Uri.parse('$baseUrl/student/payment/verify'),
-      headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token',
-      },
+      Uri.parse('$_baseUrl/student/payment/verify'),
+      headers: await _authorizedHeaders(jsonContent: true),
       body: jsonEncode({
         'service_id': serviceId,
         'razorpay_order_id': razorpayOrderId,
@@ -265,7 +198,7 @@ class StudentDashboardService {
       }),
     );
 
-    final result = jsonDecode(response.body);
+    final result = _decodeResponse(response);
 
     if (response.statusCode == 200 &&
         result['status'] == true) {
@@ -273,36 +206,26 @@ class StudentDashboardService {
     }
 
     throw Exception(
-      result['message'] ?? 'Payment verification failed.',
+      result['message']?.toString() ??
+          'Payment verification failed.',
     );
   }
+
 
   // --------------------------------------------------
   // GET PAYMENT HISTORY
   // --------------------------------------------------
 
+
   static Future<PaymentHistoryResponse> getPaymentHistory({
     int page = 1,
   }) async {
-    final token = await Session.getToken();
-
-    if (token == null || token.isEmpty) {
-      throw Exception('Session expired. Please login again.');
-    }
-
-    final baseUrl = Env.baseUrl.replaceAll(RegExp(r'/$'), '');
-
     final response = await http.get(
-      Uri.parse(
-        '$baseUrl/student/payment/history?page=$page',
-      ),
-      headers: {
-        'Accept': 'application/json',
-        'Authorization': 'Bearer $token',
-      },
+      Uri.parse('$_baseUrl/student/payment/history?page=$page'),
+      headers: await _authorizedHeaders(),
     );
 
-    final result = jsonDecode(response.body);
+    final result = _decodeResponse(response);
 
     if (response.statusCode == 200 &&
         result['status'] == true) {
@@ -310,8 +233,10 @@ class StudentDashboardService {
     }
 
     throw Exception(
-      result['message'] ?? 'Unable to load payment history.',
+      result['message']?.toString() ??
+          'Unable to load payment history.',
     );
   }
+
 
 }

@@ -2,6 +2,7 @@ class CutoffModel {
   final int id;
   final String productName;
   final String image;
+  final String file;
   final String salePrice;
   final String regularPrice;
   final String description;
@@ -11,6 +12,7 @@ class CutoffModel {
     required this.id,
     required this.productName,
     required this.image,
+    required this.file,
     required this.salePrice,
     required this.regularPrice,
     required this.description,
@@ -19,11 +21,12 @@ class CutoffModel {
 
   factory CutoffModel.fromJson(Map<String, dynamic> json) {
     return CutoffModel(
-      id: json['id'],
+      id: json['id'] ?? 0,
       productName: json['product_name'] ?? '',
       image: json['images'] ?? '',
-      salePrice: json['sale_price'] ?? '',
-      regularPrice: json['ragular_price'] ?? '',
+      file: json['file'] ?? '',
+      salePrice: json['sale_price']?.toString() ?? '',
+      regularPrice: json['ragular_price']?.toString() ?? '',
       description: json['description'] ?? '',
       createdAt: json['created_at'] ?? '',
     );

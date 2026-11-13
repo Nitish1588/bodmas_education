@@ -1,4 +1,3 @@
-
 class DashboardService {
   final int id;
   final String name;
@@ -34,7 +33,6 @@ class DashboardService {
     );
   }
 
-
   String get formattedPrice {
     if (price == price.roundToDouble()) {
       return '₹${price.toStringAsFixed(0)}';
@@ -57,10 +55,17 @@ class StudentDashboard {
   });
 
   factory StudentDashboard.fromJson(Map<String, dynamic> json) {
-    final data = json['data'] as Map<String, dynamic>? ?? {};
+    final data = json['data'] is Map
+        ? Map<String, dynamic>.from(json['data'] as Map)
+        : <String, dynamic>{};
 
-    final serviceList = data['services'] as List? ?? [];
-    final unlockedList = data['unlocked'] as List? ?? [];
+    final serviceList = data['services'] is List
+        ? data['services'] as List
+        : const [];
+
+    final unlockedList = data['unlocked'] is List
+        ? data['unlocked'] as List
+        : const [];
 
     final services = serviceList
         .whereType<Map>()
@@ -76,17 +81,16 @@ class StudentDashboard {
 
       if (item is Map) {
         final nestedService = item['service'];
-
         id = int.tryParse(
-          '${item['service_id'] ?? item['id'] ?? (nestedService is Map ? nestedService['id'] : null)}',
+          '${item['service_id'] ??
+              item['id'] ??
+              (nestedService is Map ? nestedService['id'] : null)}',
         );
       } else {
         id = int.tryParse(item.toString());
       }
 
-      if (id != null) {
-        unlockedIds.add(id);
-      }
+      if (id != null) unlockedIds.add(id);
     }
 
     return StudentDashboard(
@@ -97,76 +101,171 @@ class StudentDashboard {
     );
   }
 
-  bool isUnlocked(int serviceId) {
-    return unlockedIds.contains(serviceId);
+  bool isUnlocked(int serviceId) => unlockedIds.contains(serviceId);
+}
+
+/// Pagination metadata returned by Laravel paginator responses.
+class ServicePagination {
+  final int currentPage;
+  final int lastPage;
+  final int perPage;
+  final int total;
+  final String? nextPageUrl;
+  final String? previousPageUrl;
+
+  const ServicePagination({
+    required this.currentPage,
+    required this.lastPage,
+    required this.perPage,
+    required this.total,
+    this.nextPageUrl,
+    this.previousPageUrl,
+  });
+
+  factory ServicePagination.fromJson(Map<String, dynamic> json) {
+    return ServicePagination(
+      currentPage: int.tryParse('${json['current_page']}') ?? 1,
+      lastPage: int.tryParse('${json['last_page']}') ?? 1,
+      perPage: int.tryParse('${json['per_page']}') ?? 0,
+      total: int.tryParse('${json['total']}') ?? 0,
+      nextPageUrl: json['next_page_url']?.toString(),
+      previousPageUrl: json['prev_page_url']?.toString(),
+    );
   }
+
+  bool get hasMorePages => nextPageUrl != null && nextPageUrl!.isNotEmpty;
 }
 
 class StudentServiceDetail {
   final DashboardService service;
   final Map<String, dynamic>? studentService;
+  final Map<String, dynamic>? access;
+  final bool hasAccess;
   final String selectedView;
+
   final List<dynamic> packages;
   final List<dynamic> notices;
   final int remainingMeetings;
   final List<dynamic> consultations;
   final List<dynamic> cutoffDocuments;
 
+  final ServicePagination? packagesPagination;
+  final ServicePagination? noticesPagination;
+
   const StudentServiceDetail({
     required this.service,
     this.studentService,
+    this.access,
+    this.hasAccess = false,
     required this.selectedView,
     required this.packages,
     required this.notices,
     required this.remainingMeetings,
     required this.consultations,
     required this.cutoffDocuments,
+    this.packagesPagination,
+    this.noticesPagination,
   });
+
+  /// Handles both a plain List and Laravel's paginated {data: [...]} object.
+  /// A paginator map is never mistakenly treated as a single document.
   static List<dynamic> _parseList(dynamic value) {
-    if (value == null) return [];
+    if (value == null) return <dynamic>[];
 
     if (value is List) {
-      return value;
+      return value
+          .whereType<Map>()
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList();
     }
 
     if (value is Map) {
-      // Handle nested list responses if present.
-      for (final key in ['data', 'items', 'results']) {
-        if (value[key] is List) {
-          return value[key] as List<dynamic>;
-        }
+      final items = value['data'] ?? value['items'] ?? value['results'];
+
+      if (items is List) {
+        return items
+            .whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
       }
 
-      // Handle a single object response.
-      return [Map<String, dynamic>.from(value)];
+      // A paginator with non-list data should not become a fake document.
+      if (value.containsKey('current_page') ||
+          value.containsKey('last_page') ||
+          value.containsKey('per_page')) {
+        return <dynamic>[];
+      }
+
+      // Support a genuine single-object response.
+      return <dynamic>[Map<String, dynamic>.from(value)];
     }
 
-    return [];
+    return <dynamic>[];
   }
-  factory StudentServiceDetail.fromJson(
-      Map<String, dynamic> json,
-      ) {
-    final data = json['data'] as Map<String, dynamic>? ?? {};
-    final serviceData =
-        data['service'] as Map<String, dynamic>? ?? {};
 
-    final studentServiceData = data['studentService'];
+  static Map<String, dynamic>? _asMap(dynamic value) {
+    if (value is Map) return Map<String, dynamic>.from(value);
+    return null;
+  }
+
+  static bool _toBool(dynamic value) {
+    if (value == true || value == 1) return true;
+    if (value is String) {
+      final normalized = value.trim().toLowerCase();
+      return normalized == 'true' || normalized == '1' || normalized == 'yes';
+    }
+    return false;
+  }
+
+  factory StudentServiceDetail.fromJson(Map<String, dynamic> json) {
+    final data = _asMap(json['data']) ?? <String, dynamic>{};
+    final serviceData = _asMap(data['service']) ?? <String, dynamic>{};
+    final studentServiceData = _asMap(data['studentService']);
+    final accessData = _asMap(data['access']);
+
+    final studentStatus =
+    studentServiceData?['status']?.toString().toLowerCase();
+
+    // API may expose access in all three places. Accept any authoritative
+    // positive signal so an already-paid student is never shown payment again.
+    final unlocked = _toBool(data['hasAccess']) ||
+        _toBool(accessData?['has_access']) ||
+        studentStatus == 'unlocked' ||
+        studentStatus == 'active';
+
+    final packagesRaw = data['packages'];
+    final noticesRaw = data['notices'];
 
     return StudentServiceDetail(
       service: DashboardService.fromJson(serviceData),
-      studentService: studentServiceData is Map
-          ? Map<String, dynamic>.from(studentServiceData)
-          : null,
+      studentService: studentServiceData,
+      access: accessData,
+      hasAccess: unlocked,
       selectedView: data['selectedView']?.toString() ?? '',
-      packages: _parseList(data['packages']),
-      notices: _parseList(data['notices']),
-
+      packages: _parseList(packagesRaw),
+      notices: _parseList(noticesRaw),
       remainingMeetings:
       int.tryParse('${data['remainingMeetings']}') ?? 0,
       consultations: _parseList(data['consultations']),
       cutoffDocuments: _parseList(data['cutoffDocuments']),
+      packagesPagination: packagesRaw is Map &&
+          (packagesRaw.containsKey('current_page') ||
+              packagesRaw.containsKey('last_page'))
+          ? ServicePagination.fromJson(Map<String, dynamic>.from(packagesRaw))
+          : null,
+      noticesPagination: noticesRaw is Map &&
+          (noticesRaw.containsKey('current_page') ||
+              noticesRaw.containsKey('last_page'))
+          ? ServicePagination.fromJson(Map<String, dynamic>.from(noticesRaw))
+          : null,
     );
   }
+
+  String? get activatedAt => studentService?['activated_at']?.toString();
+
+  String? get expiryDate =>
+      access?['expiry_date']?.toString() ??
+          studentService?['expiry_date']?.toString();
 }
 
 class CouponApplyResult {
@@ -178,15 +277,14 @@ class CouponApplyResult {
     required this.finalAmount,
   });
 
-  factory CouponApplyResult.fromJson(
-      Map<String, dynamic> json,
-      ) {
-    final data = json['data'] as Map<String, dynamic>? ?? {};
+  factory CouponApplyResult.fromJson(Map<String, dynamic> json) {
+    final data = json['data'] is Map
+        ? Map<String, dynamic>.from(json['data'] as Map)
+        : <String, dynamic>{};
 
     return CouponApplyResult(
       discount: double.tryParse('${data['discount']}') ?? 0,
-      finalAmount:
-      double.tryParse('${data['final_amount']}') ?? 0,
+      finalAmount: double.tryParse('${data['final_amount']}') ?? 0,
     );
   }
 }
