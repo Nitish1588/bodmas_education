@@ -108,6 +108,68 @@ class StudentDashboardService {
   }
 
 
+  static Future<Map<String, dynamic>> getServiceNoticesPage(
+      String slug,
+      int page,
+      ) async {
+    final uri = Uri.parse(
+      '$_baseUrl/student/services/${Uri.encodeComponent(slug)}',
+    ).replace(
+      queryParameters: {'page': page.toString()},
+    );
+
+    final response = await http.get(
+      uri,
+      headers: await _authorizedHeaders(),
+    );
+
+    final responseData = _decodeResponse(response);
+
+    if (response.statusCode != 200 || responseData['status'] != true) {
+      throw Exception(
+        responseData['message']?.toString() ??
+            'Unable to load more notifications.',
+      );
+    }
+
+    final data = responseData['data'];
+
+    if (data is! Map || data['notices'] is! Map) {
+      throw Exception('Invalid notification pagination response.');
+    }
+
+    return Map<String, dynamic>.from(data['notices'] as Map);
+  }
+
+
+// ADD INSIDE StudentDashboardService
+
+  static Future<Map<String, dynamic>> getNotificationPage({
+    required int page,
+  }) async {
+    final response = await http.get(
+      Uri.parse(
+        '$_baseUrl/student/services/notification-alert?page=$page',
+      ),
+      headers: await _authorizedHeaders(),
+    );
+
+    final result = _decodeResponse(response);
+
+    if (response.statusCode == 200 && result['status'] == true) {
+      final data = result['data'];
+
+      if (data is Map && data['notices'] is Map) {
+        return Map<String, dynamic>.from(data['notices']);
+      }
+    }
+
+    throw Exception(
+      result['message']?.toString() ?? 'Unable to load more notices.',
+    );
+  }
+
+
   // --------------------------------------------------
   // POST: APPLY COUPON
   // --------------------------------------------------

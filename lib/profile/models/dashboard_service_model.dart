@@ -133,7 +133,7 @@ class ServicePagination {
     );
   }
 
-  bool get hasMorePages => nextPageUrl != null && nextPageUrl!.isNotEmpty;
+  bool get hasMorePages => currentPage < lastPage;
 }
 
 class StudentServiceDetail {

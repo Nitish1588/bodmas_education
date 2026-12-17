@@ -47,10 +47,9 @@ class IndianStates {
     IndianState(id: 29, name: 'Andaman and Nicobar Islands'),
     IndianState(id: 30, name: 'Chandigarh'),
     IndianState(id: 31, name: 'Dadra and Nagar Haveli and Daman and Diu'),
-    IndianState(id: 32, name: 'Delhi'),
-    IndianState(id: 33, name: 'Jammu and Kashmir'),
-    IndianState(id: 34, name: 'Ladakh'),
-    IndianState(id: 35, name: 'Lakshadweep'),
-    IndianState(id: 36, name: 'Puducherry'),
+    IndianState(id: 35, name: 'Delhi'),
+    IndianState(id: 37, name: 'Jammu and Kashmir'),
+    IndianState(id: 32, name: 'Lakshadweep'),
+    IndianState(id: 34, name: 'Puducherry'),
   ];
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:bodmas_education/college_fee/screens/pg_college_finder_screen.dart';
 import 'package:bodmas_education/counsellingguidance/counsellingguidance_screen.dart';
 import 'package:bodmas_education/cutoff/cut_off.dart';
@@ -5,283 +6,547 @@ import 'package:bodmas_education/education_loan/education_loan_eligibility_scree
 import 'package:bodmas_education/education_loan_screen.dart';
 import 'package:bodmas_education/meeting/meeting_screen.dart';
 import 'package:bodmas_education/notification/notification_screen.dart';
-import 'package:flutter/material.dart';
 import 'package:bodmas_education/Mentorship/mentorship.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../college/screens/college_screen.dart';
 import '../widgets/customwebview_screen.dart';
 
-/// ✅ MODEL (No more Map errors)
+// Design system
+
+class _ServicePalette {
+  static const Color background = Color(0xFFF7F8FA);
+  static const Color surface = Color(0xFFFFFFFF);
+
+  static const Color primary = Color(0xFF142B3D);
+  static const Color secondary = Color(0xFF64748B);
+
+  static const Color accent = Color(0xFF146C60);
+  static const Color iconBackground = Color(0xFFEAF4F1);
+
+  static const Color border = Color(0xFFE2E8F0);
+}
+
+// Service model
+
 class ServiceModel {
   final String title;
+  final String description;
   final IconData icon;
   final Color color;
   final Widget? screen;
   final String? url;
 
-  ServiceModel({
+  const ServiceModel({
     required this.title,
     required this.icon,
-    required this.color,
+    this.description = '',
+    this.color = _ServicePalette.accent,
     this.screen,
     this.url,
   });
 }
 
+// Section model
+
+class _ServiceSection {
+  final String title;
+  final List<ServiceModel> services;
+
+  const _ServiceSection({required this.title, required this.services});
+}
+
+// Services screen
+
 class ServicesScreen extends StatelessWidget {
-  ServicesScreen({super.key});
+  const ServicesScreen({super.key});
 
-  /// ✅ CLEAN DATA
-  final List<ServiceModel> services = [
-    ServiceModel(
-      title: "Notification",
-      icon: Icons.notifications_active_rounded,
-      color: const Color(0xFFEF4444), // Red
-      screen: const NotificationScreen(),
-    ),
-    ServiceModel(
-      title: "Meeting",
-      icon: Icons.person_rounded,
-      color: const Color(0xFFF59E0B), // Amber
-      screen: const MeetingScreen(),
-    ),
-    ServiceModel(
-      title: "Search your Colleges",
-      icon: Icons.school_rounded,
-      color: const Color(0xFF2563EB), // Royal Blue
-      screen: const CollegeScreen(),
-    ),
-    ServiceModel(
-      title: "College Fee Calculator",
-      icon: Icons.school_rounded, // College aur education ko represent karne ke liye
-      color: const Color(0xFFEA580C), // Indigo color (Jo professional aur academic vibe deta hai)
-      screen: const PgCollegeFinderScreen(), // Aapki calculation screen ka naam
-    ),
+  static const List<_ServiceSection> _sections = [
+    // Admission essentials
+    _ServiceSection(
+      title: "Admission Essentials",
+      services: [
+        ServiceModel(
+          title: "Notification Alerts",
+          description: "Stay updated with admission notices",
+          icon: Icons.notifications_none_rounded,
+          screen: NotificationScreen(),
+        ),
 
-    ServiceModel(
-      title: "Student Portal",
-      icon: Icons.dashboard_rounded, // Ya Icons.person_pin_rounded
-      color: const Color(0xFFEC4899), // Pink
-      url: "https://bodmaseducation.com/student/login/",
-    ),
-    ServiceModel(
-      title: "Mock Test",
-      icon: Icons.quiz_rounded,
-      color: const Color(0xFF10B981), // Emerald
-      url: "https://mocktest.bodmaseducation.com/",
-    ),
-    ServiceModel(
-      title: "Mentorship",
-      icon: Icons.people_rounded,
-      color: const Color(0xFF2D8C7C), // Teal Green
-      screen: const MentorshipScreen(),
-    ),
-    ServiceModel(
-      title: "Counselling",
-      icon: Icons.psychology_rounded,
-      color: const Color(0xFF7C3AED), // Purple
-      screen: const CounsellingGuidanceScreen(),
-    ),
-    ServiceModel(
-      title: "Cutoff",
-      icon: Icons.bar_chart_rounded,
-      color: const Color(0xFF6366F1), // Indigo
-      screen: const CutOffScreen(),
-    ),
-    ServiceModel(
-      title: "Loan",
-      icon: Icons.account_balance_wallet_rounded,
-      color: const Color(0xFF0EA5E9), // Sky Blue
-      screen: const EducationLoanScreen(),
+        ServiceModel(
+          title: "College Explorer",
+          description: "Discover your ideal college",
+          icon: Icons.school_outlined,
+          screen: CollegeScreen(),
+        ),
+
+        ServiceModel(
+          title: "College Fee Calculator",
+          description: "Calculate your college fees",
+          icon: Icons.calculate_outlined,
+          screen: PgCollegeFinderScreen(),
+        ),
+
+        ServiceModel(
+          title: "Cutoff Insights",
+          description: "Explore ranks and cutoffs",
+          icon: Icons.bar_chart_rounded,
+          screen: CutOffScreen(),
+        ),
+      ],
     ),
 
-    ServiceModel(
-      title: "Loan Eligibility",
-      icon: Icons.assignment_turned_in_rounded, // Eligibility check ka official look dene ke liye
-      color: const Color(0xFF10B981), // Emerald Green (Jo approval aur financial health ko reflect karta hai)
-      screen: const EducationLoanEligibilityScreen(), // Aapki eligibility check screen ka naam
+    // Expert guidance
+    _ServiceSection(
+      title: "Expert Guidance",
+      services: [
+        ServiceModel(
+          title: "Expert Consultation",
+          description: "Connect with an admission expert",
+          icon: Icons.support_agent_rounded,
+          screen: MeetingScreen(),
+        ),
+
+        ServiceModel(
+          title: "Admission Counselling",
+          description: "Get personalised admission guidance",
+          icon: Icons.psychology_outlined,
+          screen: CounsellingGuidanceScreen(),
+        ),
+
+        ServiceModel(
+          title: "Personal Mentorship",
+          description: "Find direction for your academic journey",
+          icon: Icons.groups_outlined,
+          screen: MentorshipScreen(),
+        ),
+      ],
     ),
 
+    // Student resources
+    _ServiceSection(
+      title: "Student Resources",
+      services: [
+        ServiceModel(
+          title: "Student Hub",
+          description: "Access your student portal",
+          icon: Icons.dashboard_outlined,
+          url: "https://bodmaseducation.com/student/login/",
+        ),
 
+        ServiceModel(
+          title: "Mock Tests",
+          description: "Practice and assess your preparation",
+          icon: Icons.quiz_outlined,
+          url: "https://mocktest.bodmaseducation.com/",
+        ),
+      ],
+    ),
+
+    // Education finance
+    _ServiceSection(
+      title: "Education Finance",
+      services: [
+        ServiceModel(
+          title: "Education Loans",
+          description: "Explore education loan options",
+          icon: Icons.account_balance_outlined,
+          screen: EducationLoanScreen(),
+        ),
+
+        ServiceModel(
+          title: "Check Loan Eligibility",
+          description: "Check your loan eligibility",
+          icon: Icons.fact_check_outlined,
+          screen: EducationLoanEligibilityScreen(),
+        ),
+      ],
+    ),
   ];
+
+  // Service navigation
+
+  void _openService(BuildContext context, ServiceModel service) {
+    final screen = service.screen;
+    final url = service.url;
+
+    if (screen != null) {
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => screen));
+
+      return;
+    }
+
+    if (url != null && url.isNotEmpty) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => CustomWebViewScreen(
+            url: url,
+            title: service.title,
+            enableCleaner: true,
+          ),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-
       backgroundColor: const Color(0xFFF8FAF9),
-      /// APPBAR
+
       appBar: AppBar(
-        title: const Text(
-          "Services",
-        ),
+        title: const Text("Services"),
+
+
+
         actions: [
           IconButton(
-            icon: const Icon(Icons.notifications_outlined),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const NotificationScreen(),
-                ),
-              );
-            },
-          ),
+              tooltip: "Admission Alerts",
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const NotificationScreen(),
+                  ),
+                );
+              },
+
+              icon: const Icon(Icons.notifications_none_rounded),
+            ),
+
         ],
-        // centerTitle: true,
-        // elevation: 0,
-        // flexibleSpace: Container(
-        //   decoration: const BoxDecoration(
-        //     gradient: LinearGradient(
-        //       colors: [Color(0xFF4FACFE), Color(0xFF8E54E9)],
-        //     ),
-        //   ),
-        // ),
       ),
 
+      // Main body
+      body: SafeArea(
+        top: false,
+
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1100),
+
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 24, 16, 30),
+
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final double width = constraints.maxWidth;
+
+                    final double textScale =
+                        MediaQuery.textScalerOf(context).scale(14) / 14;
+
+                    int columns;
+
+                    if (textScale > 1.35) {
+                      columns = width >= 750 ? 2 : 1;
+                    } else if (width >= 750) {
+                      columns = 3;
+                    } else if (width >= 320) {
+                      columns = 2;
+                    } else {
+                      columns = 1;
+                    }
+
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+
+                      children: [
+                        const _ServicesHeader(),
+
+                        const SizedBox(height: 30),
+
+                        for (int i = 0; i < _sections.length; i++) ...[
+                          _buildSection(
+                            context: context,
+                            section: _sections[i],
+                            availableWidth: width,
+                            columns: columns,
+                          ),
+
+                          if (i != _sections.length - 1)
+                            const SizedBox(height: 20),
+                        ],
 
 
-      body: Padding(
-        padding: const EdgeInsets.all(14),
-        child: GridView.builder(
-          itemCount: services.length,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            crossAxisSpacing: 14,
-            mainAxisSpacing: 14,
-            childAspectRatio: 1.25,
+
+
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ),
           ),
-          itemBuilder: (context, index) {
-            return _ServiceCard(service: services[index]);
-          },
         ),
       ),
     );
   }
+
+  // Section layout
+
+  Widget _buildSection({
+    required BuildContext context,
+    required _ServiceSection section,
+    required double availableWidth,
+    required int columns,
+  }) {
+    const double spacing = 12;
+
+    final double cardWidth =
+        (availableWidth - (columns - 1) * spacing) / columns;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+
+      children: [
+        Text(
+          section.title,
+          style: const TextStyle(
+            color: _ServicePalette.primary,
+            fontSize: 17,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.3,
+          ),
+        ),
+
+        const SizedBox(height: 12),
+
+        Wrap(
+          spacing: spacing,
+          runSpacing: spacing,
+
+          children: List.generate(section.services.length, (index) {
+            final service = section.services[index];
+
+            final bool lastSingleCard =
+                columns == 2 &&
+                section.services.length.isOdd &&
+                index == section.services.length - 1;
+
+            final bool horizontal = columns == 1 || lastSingleCard;
+
+            return SizedBox(
+              width: horizontal ? availableWidth : cardWidth,
+
+              child: _ServiceCard(
+                service: service,
+                horizontal: horizontal,
+                onTap: () => _openService(context, service),
+              ),
+            );
+          }),
+        ),
+      ],
+    );
+  }
 }
 
-class _ServiceCard extends StatefulWidget {
-  final ServiceModel service;
+// Header
 
-  const _ServiceCard({required this.service});
-
-  @override
-  State<_ServiceCard> createState() => _ServiceCardState();
-}
-
-class _ServiceCardState extends State<_ServiceCard> {
-  double scale = 1;
+class _ServicesHeader extends StatelessWidget {
+  const _ServicesHeader();
 
   @override
   Widget build(BuildContext context) {
-    final service = widget.service;
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
 
-    return GestureDetector(
-      onTapDown: (_) => setState(() => scale = 0.93),
-      onTapUp: (_) => setState(() => scale = 1),
-      onTapCancel: () => setState(() => scale = 1),
-      onTap: () async {
-        if (service.screen != null) {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => service.screen!),
-          );
-        }
-        else if (service.url != null) {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => CustomWebViewScreen(
-                url: service.url!,
-                title: service.title,
-                enableCleaner: true,
-              ),
-            ),
-          );
-        }
-        else if (service.url != null) {
-          final uri = Uri.parse(service.url!);
-
-          if (await canLaunchUrl(uri)) {
-
-            await launchUrl(uri, mode: LaunchMode.externalApplication);
-          }
-        }
-      },
-      child: AnimatedScale(
-        duration: const Duration(milliseconds: 120),
-        scale: scale,
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22),
-
-            /// OUTER GRADIENT GLOW
-            gradient: LinearGradient(
-              colors: [
-                service.color.withValues(alpha: 0.25),
-                service.color.withValues(alpha: 0.05),
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-
-            boxShadow: [
-              BoxShadow(
-                color: service.color.withValues(alpha: 0.25),
-                blurRadius: 18,
-                offset: const Offset(4, 8),
-              )
-            ],
+      children: [
+        Text(
+          "BODMAS EDUCATION",
+          style: TextStyle(
+            fontSize: 11,
+            letterSpacing: 1.8,
+            fontWeight: FontWeight.w700,
+            color: _ServicePalette.accent,
           ),
+        ),
 
-          child: Container(
-            margin: const EdgeInsets.all(1.5),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(22),
-            ),
+        SizedBox(height: 10),
 
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                /// 🔥 ICON CIRCLE
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      colors: [
-                        service.color.withValues(alpha: 0.25),
-                        service.color.withValues(alpha: 0.1),
-                      ],
-                    ),
-                  ),
-                  child: Icon(
-                    service.icon,
-                    size: 32,
-                    color: service.color,
-                  ),
-                ),
+        Text(
+          "Your admission toolkit.",
+          style: TextStyle(
+            fontSize: 28,
+            height: 1.2,
+            letterSpacing: -1.1,
+            fontWeight: FontWeight.w700,
+            color: _ServicePalette.primary,
+          ),
+        ),
 
-                const SizedBox(height: 14),
+        SizedBox(height: 10),
 
-                /// 📝 TITLE
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Text(
-                    service.title,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+        Text(
+          "Explore colleges, prepare for exams and get "
+          "expert guidance for your next step.",
+          style: TextStyle(
+            fontSize: 14,
+            height: 1.6,
+            fontWeight: FontWeight.w400,
+            color: _ServicePalette.secondary,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// Service card
+
+class _ServiceCard extends StatelessWidget {
+  final ServiceModel service;
+  final VoidCallback onTap;
+  final bool horizontal;
+
+  const _ServiceCard({
+    required this.service,
+    required this.onTap,
+    this.horizontal = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: _ServicePalette.surface,
+
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: _ServicePalette.border, width: 1),
+      ),
+
+      clipBehavior: Clip.antiAlias,
+
+      child: InkWell(
+        onTap: onTap,
+
+        borderRadius: BorderRadius.circular(16),
+
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: horizontal ? 90 : 174),
+
+          child: Padding(
+            padding: const EdgeInsets.all(15),
+
+            child: horizontal ? _buildHorizontalCard() : _buildVerticalCard(),
           ),
         ),
       ),
+    );
+  }
+
+  // Standard vertical card
+
+  Widget _buildVerticalCard() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+
+      children: [
+        Row(children: [_buildIcon(), const Spacer(), _buildArrow()]),
+
+        const SizedBox(height: 16),
+
+        _buildTitle(),
+
+        const SizedBox(height: 6),
+
+        _buildDescription(),
+      ],
+    );
+  }
+
+  // Full-width horizontal card
+
+  Widget _buildHorizontalCard() {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+
+      children: [
+        _buildIcon(),
+
+        const SizedBox(width: 14),
+
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+
+            children: [
+              _buildTitle(),
+
+              const SizedBox(height: 5),
+
+              _buildDescription(),
+            ],
+          ),
+        ),
+
+        const SizedBox(width: 10),
+
+        _buildArrow(),
+      ],
+    );
+  }
+
+  // Service icon
+
+  Widget _buildIcon() {
+    return Container(
+      width: 44,
+      height: 44,
+
+      decoration: BoxDecoration(
+        color: _ServicePalette.iconBackground,
+        borderRadius: BorderRadius.circular(12),
+      ),
+
+      alignment: Alignment.center,
+
+      child: Icon(service.icon, color: service.color, size: 24),
+    );
+  }
+
+  // Service title
+
+  Widget _buildTitle() {
+    return Text(
+      service.title,
+
+      style: const TextStyle(
+        color: _ServicePalette.primary,
+        fontSize: 15,
+        fontWeight: FontWeight.w700,
+        height: 1.3,
+        letterSpacing: -0.25,
+      ),
+    );
+  }
+
+  // Service description
+
+  Widget _buildDescription() {
+    return Text(
+      service.description,
+
+      style: const TextStyle(
+        color: _ServicePalette.secondary,
+        fontSize: 12,
+        height: 1.5,
+        fontWeight: FontWeight.w400,
+      ),
+    );
+  }
+
+  // Navigation arrow
+
+  Widget _buildArrow() {
+    return const Icon(
+      Icons.chevron_right_rounded,
+      color: Color(0xFF94A3B8),
+      size: 22,
     );
   }
 }

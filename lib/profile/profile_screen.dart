@@ -1088,7 +1088,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               // COMPLETE PROFILE
               // ==================================================
               if (agreeTerms != true) _buildCompleteProfileCard(),
-              _buildCompleteProfileCard(),
+
               const SizedBox(height: 8),
               Column(
                 children: [

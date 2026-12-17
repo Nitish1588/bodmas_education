@@ -1,3 +1,4 @@
+import 'package:bodmas_education/widgets/app_snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -402,9 +403,11 @@ class MeetingSection {
         onPressed: () async {
           try {
             await Clipboard.setData(ClipboardData(text: value));
-            _showMeetingMessage(confirmation, success: true);
+            AppSnackBar.show(context, message: confirmation,
+                type: SnackBarType.success);
           } catch (_) {
-            _showMeetingMessage('Unable to copy.');
+            AppSnackBar.show(context, message: 'Unable to copy.',
+                type: SnackBarType.error);
           }
         },
       ),
@@ -414,7 +417,9 @@ class MeetingSection {
   Future<void> _joinMeeting(String zoomLink) async {
     final uri = Uri.tryParse(zoomLink);
     if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
-      _showMeetingMessage('Invalid meeting link.');
+      AppSnackBar.show(context, message: 'Invalid meeting link.',
+          type: SnackBarType.error);
+
       return;
     }
 
@@ -422,24 +427,17 @@ class MeetingSection {
       final opened = await launchUrl(
         uri,
         mode: LaunchMode.externalApplication,
+
       );
-      if (!opened) _showMeetingMessage('Unable to open Zoom meeting.');
+      if (!opened) AppSnackBar.show(context, message: 'Unable to open Zoom meeting.',
+          type: SnackBarType.error);
     } catch (_) {
-      _showMeetingMessage('Unable to open Zoom meeting.');
+      AppSnackBar.show(context, message: 'Unable to open Zoom meeting.',
+      type: SnackBarType.error);
+
     }
   }
 
-  void _showMeetingMessage(String message, {bool success = false}) {
-    if (!isMounted()) return;
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: success ? primaryGreen : Colors.red.shade700,
-      ),
-    );
-  }
 
   Widget remainingMeetings(int count) {
     return Container(

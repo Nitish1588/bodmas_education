@@ -6,6 +6,7 @@ import 'package:bodmas_education/services/student_dashboard_service.dart';
 import 'package:bodmas_education/widgets/app_snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'student_service_detail_features/common_ui.dart';
 import 'student_service_detail_features/service_content.dart';
@@ -359,24 +360,57 @@ class _StudentServiceDetailScreenState extends State<StudentServiceDetailScreen>
     }
   }
 
-  Future<void> _openServiceUrl(String url, {String title = 'Document'}) async {
-    if (url.trim().isEmpty) {
+  Future<void> _openServiceUrl(
+      String url, {
+        String title = 'Document',
+      }) async {
+    final cleanUrl = url.trim();
+
+    if (cleanUrl.isEmpty) {
       AppSnackBar.show(
         context,
-        message: 'Document is not available.',
+        message: 'URL is not available.',
         type: SnackBarType.warning,
       );
       return;
     }
 
-    if (!mounted) return;
+    final uri = Uri.tryParse(cleanUrl);
 
-    await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => PdfViewerScreen(pdfUrl: url, title: title),
-      ),
-    );
+    if (uri == null ||
+        (uri.scheme != 'https' && uri.scheme != 'http')) {
+      AppSnackBar.show(
+        context,
+        message: 'Invalid URL.',
+        type: SnackBarType.error,
+      );
+      return;
+    }
+
+    try {
+      final opened = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+
+      if (!opened && mounted) {
+        AppSnackBar.show(
+          context,
+          message: 'Unable to open URL.',
+          type: SnackBarType.error,
+        );
+      }
+    } catch (e) {
+      debugPrint('OPEN SERVICE URL ERROR: $e');
+
+      if (mounted) {
+        AppSnackBar.show(
+          context,
+          message: 'Unable to open document.',
+          type: SnackBarType.error,
+        );
+      }
+    }
   }
 
   Widget _buildContent(StudentServiceDetail detail) {

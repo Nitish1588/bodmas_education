@@ -100,11 +100,30 @@ class _HomeScreenState extends State<HomeScreen> {
                     );
                   },
                 ),
-                const SizedBox(height: 40),
+                const SizedBox(height: 20),
 
                 HomeServicesSection(),
 
-                const SizedBox(height: 30),
+                const SizedBox(height: 20),
+
+                const MentorCard(),
+
+                const SizedBox(height: 20),
+
+                CollegeHomeSection(
+                  onViewAll: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const CollegeScreen()),
+                    );
+                  },
+                ),
+
+                const SizedBox(height: 20),
+
+                const HomeCutoffCard(),
+
+                const SizedBox(height: 20),
 
                 QuickBlogSection(
                   onViewAll: () {
@@ -116,27 +135,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     );
                   },
                 ),
-
                 const SizedBox(height: 20),
-
-                const MentorCard(),
-
-                const SizedBox(height: 30),
-
-                CollegeHomeSection(
-                  onViewAll: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const CollegeScreen()),
-                    );
-                  },
-                ),
-
-                const SizedBox(height: 30),
-
-                const HomeCutoffCard(),
-
-                const SizedBox(height: 30),
                 QuickEventSection(
                   onViewAll: () {
                     Navigator.push(

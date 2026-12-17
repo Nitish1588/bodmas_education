@@ -17,12 +17,19 @@ class NotificationSection {
     final date = item['date']?.toString() ?? '';
     final round = item['round']?.toString() ?? '';
 
-    final sourceUrl = item['source_url']?.toString().trim() ?? '';
+    final sourceUrl =
+        rawItem['source_url']?.toString().trim() ?? '';
+
     final fileUrl = ServiceFileUrls.join(
       ServiceFileUrls.noticeFileBase,
-      item['file'],
+      rawItem['file'],
     );
-    final documentUrl = sourceUrl.isNotEmpty ? sourceUrl : fileUrl;
+
+// Uploaded file ko priority; file nahi hai to source URL.
+    final hasFile = fileUrl.isNotEmpty;
+
+    final documentUrl = hasFile ? fileUrl : sourceUrl;
+
     final hasDocument = documentUrl.isNotEmpty;
 
     return Container(
@@ -109,18 +116,27 @@ class NotificationSection {
           ],
           if (hasDocument) ...[
             const SizedBox(height: 9),
+
             Align(
               alignment: Alignment.centerRight,
               child: TextButton.icon(
-                onPressed: () => openServiceUrl(fileUrl, title: title),
-                icon: const Icon(Icons.open_in_new_rounded, size: 15),
-                label: Text(sourceUrl.isNotEmpty ? 'Open Notice' : 'View PDF'),
+                onPressed: () {
+                  openServiceUrl(
+                    documentUrl,
+                    title: title,
+                  );
+                },
+                icon: Icon(
+                  hasFile
+                      ? Icons.picture_as_pdf_rounded
+                      : Icons.open_in_new_rounded,
+                  size: 16,
+                ),
+                label: Text(
+                  hasFile ? 'View File' : 'Open Link',
+                ),
                 style: TextButton.styleFrom(
                   foregroundColor: primaryGreen,
-                  textStyle: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                  ),
                 ),
               ),
             ),

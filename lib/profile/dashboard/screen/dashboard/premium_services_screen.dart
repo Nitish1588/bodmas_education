@@ -73,10 +73,15 @@ class _PremiumServicesScreenState extends State<PremiumServicesScreen> {
   // SERVICES CONTENT
 
   Widget _buildServices(StudentDashboard dashboard) {
-    final services = dashboard.services
-        .where((service) => service.isActive)
-        .toList();
+    final hiddenSlugs = {
+      'mock-test',
+      'form-filling-support',
+    };
 
+    final services = dashboard.services.where((service) {
+      return service.isActive &&
+          !hiddenSlugs.contains(service.slug.toLowerCase());
+    }).toList();
     final unlockedCount = services
         .where((service) => dashboard.isUnlocked(service.id))
         .length;

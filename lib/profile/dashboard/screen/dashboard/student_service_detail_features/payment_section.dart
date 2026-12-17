@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:bodmas_education/profile/models/dashboard_service_model.dart';
-import 'package:bodmas_education/profile/models/student_payment_model.dart';
 import 'service_theme.dart';
 
 // The coupon UI does not own business state. Callbacks invoke the original logic.
@@ -171,7 +170,7 @@ class PaymentSection {
 
           if (_couponResult != null) ...[
             const SizedBox(height: 20),
-            _buildPriceSummary(service, _couponResult!),
+            _buildPriceSummary(service, _couponResult),
           ],
 
           const SizedBox(height: 18),
